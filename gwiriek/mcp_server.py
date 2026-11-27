@@ -427,9 +427,6 @@ def build_server() -> MCPServer:
 
 
 def _version() -> str:
-    from importlib.metadata import PackageNotFoundError, version
+    from gwiriek import get_version
 
-    try:
-        return version("gwiriek")
-    except PackageNotFoundError:  # pragma: no cover - running from an uninstalled tree
-        return "0"
+    return get_version()

@@ -6,6 +6,8 @@ arguments and formats output. ``--json`` prints machine-readable output on stdou
 Exit codes: 0 success, 1 business error (not found, invalid data, forbidden operation),
 2 usage error, 3 ``due --check`` found items to act on.
 
+``export`` writes every record as JSON (or a ZIP with the files), for reversibility.
+
 ``notify`` e-mails the digest of due items and is meant for cron or a systemd timer.
 """
 
@@ -692,6 +694,43 @@ def _inspectors_export(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _export(args: argparse.Namespace) -> int:
+    from django.utils.translation import gettext as _
+
+    from gwiriek.equipment.services import export
+
+    if args.archive and not args.output and sys.stdout.isatty():
+        print(
+            "gwiriek: " + _("a ZIP archive is not printed on a terminal: use --output FILE."),
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    data = export.export_data()
+    if not args.archive:
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as fh:
+                fh.write(export.export_json(data))
+        else:
+            sys.stdout.write(export.export_json(data))
+            return EXIT_OK
+    elif args.output:
+        with open(args.output, "wb") as fh:
+            missing = export.write_archive(data, fh)
+    else:
+        missing = export.write_archive(data, sys.stdout.buffer)
+        sys.stdout.flush()
+    if args.archive:
+        for name in missing:
+            print("gwiriek: " + _("missing file: %(path)s") % {"path": name}, file=sys.stderr)
+    if args.output:
+        print(
+            _("Export written to %(path)s (%(count)d items, %(files)d files).")
+            % {"path": args.output, "count": len(data.items), "files": len(data.files)},
+            file=sys.stderr,
+        )
+    return EXIT_OK
+
+
 def _register(args: argparse.Namespace) -> int:
     from django.utils.translation import gettext as _
 
@@ -953,6 +992,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--all", action="store_true", help=_("include inactive inspectors"))
     p.set_defaults(handler=_inspectors_export)
+
+    # export
+    p = commands.add_parser(
+        "export",
+        help=_("export every record as JSON, or a ZIP archive with the files"),
+        description=_(
+            "Full export of the instance, to leave Gwiriek or keep a backup: catalogue, "
+            "people, inspectors and items with their status log, assignments, inspections "
+            "and attachments. With --archive, a ZIP holds export.json and every file."
+        ),
+    )
+    p.add_argument("-o", "--output", help=_("write to this file instead of stdout"))
+    p.add_argument("--archive", action="store_true", help=_("ZIP archive with the attached files"))
+    p.set_defaults(handler=_export)
 
     # register
     p = commands.add_parser(

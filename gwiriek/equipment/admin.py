@@ -4,6 +4,7 @@ Item writes go through :mod:`gwiriek.equipment.services`: forms call the service
 to report errors on the form, then ``save_model`` calls the services.
 """
 
+import io
 from datetime import timedelta
 from typing import Any, ClassVar
 
@@ -20,6 +21,7 @@ from django.utils.translation import gettext_lazy as _
 
 from gwiriek.equipment import models
 from gwiriek.equipment.services import assignments as assignment_services
+from gwiriek.equipment.services import export as export_services
 from gwiriek.equipment.services import inspections as inspection_services
 from gwiriek.equipment.services import inspectors as inspector_services
 from gwiriek.equipment.services import items as item_services
@@ -578,6 +580,17 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
                 started_on=form.cleaned_data.get("assign_date"),
             )
             obj.refresh_from_db()
+
+
+def export_view(request: HttpRequest) -> HttpResponse:
+    """Download every record and file as a ZIP archive; superusers only."""
+    if not getattr(request.user, "is_superuser", False):
+        raise PermissionDenied
+    buffer = io.BytesIO()
+    export_services.write_archive(export_services.export_data(), buffer)
+    return _download(
+        buffer.getvalue(), "application/zip", f"gwiriek-export-{today().isoformat()}.zip"
+    )
 
 
 def _download(content: str | bytes, content_type: str, filename: str) -> HttpResponse:

@@ -22,6 +22,7 @@ et registre de sécurité.
 - [Fin de vie calculée](#fin-de-vie-calculée)
 - [Vérifications périodiques](#vérifications-périodiques)
 - [Registre de sécurité](#registre-de-sécurité)
+- [Export complet](#export-complet)
 - [Alertes par e-mail](#alertes-par-e-mail)
 - [Développement](#développement)
 - [Licence](#licence)
@@ -49,6 +50,8 @@ et registre de sécurité.
 - **Registre de sécurité** : fiches de vie en PDF (une page de garde, une fiche par article) ou
   en CSV (une ligne par vérification), complètes ou par campagne de vérification, avec les
   champs du guide Copalme ; articles rebutés conservés 5 ans.
+- **Export complet** : toutes les données en JSON, ou une archive ZIP avec les fichiers joints,
+  pour partir avec ses données ou garder une sauvegarde.
 - **Alertes par e-mail** : récapitulatif des échéances, à planifier avec cron ou systemd.
 - **Interfaces** : admin Django en français ou en anglais (sélecteur dans l'en-tête, langue du navigateur par défaut), commande `gwiriek`, serveur MCP. La CLI et le serveur MCP suivent `GWIRIEK_LANGUAGE_CODE` (`fr` par défaut, `en` possible).
 
@@ -115,6 +118,7 @@ uv run gwiriek inspections add DEMO-R02 --inspector 2 --decision quarantine --co
 uv run gwiriek inspections list --item DEMO-H02 --since 2026-01-01
 uv run gwiriek register --format pdf -o registre.pdf
 uv run gwiriek register --since 2026-01-01 --until 2026-03-31 > campagne-t1.csv
+uv run gwiriek export --archive -o gwiriek-export.zip
 uv run gwiriek notify --within 30
 uv run gwiriek catalog models --family rope
 uv run gwiriek catalog add-model --manufacturer Petzl --name "AVAO BOD FAST" \
@@ -135,6 +139,7 @@ uv run gwiriek people list
 | `inspections add` | enregistrer une vérification (`--point POINT=ok\|nok\|na`, par texte ou numéro) |
 | `inspections list`, `show` | historique des vérifications, filtrable par article, date, vérificateur |
 | `register` | registre de sécurité en CSV (défaut) ou PDF (`--format pdf -o FICHIER`), JSON avec `--json` |
+| `export` | export complet en JSON, ou en ZIP avec les fichiers (`--archive -o FICHIER`) |
 | `notify` | envoyer le récapitulatif des échéances par e-mail |
 | `catalog manufacturers`, `models`, `show` | lire le catalogue |
 | `catalog add-manufacturer`, `add-model` | compléter le catalogue |
@@ -296,6 +301,23 @@ toujours. L'entreprise utilisatrice (champ 12 du guide) vient de `GWIRIEK_COMPAN
 La signature du vérificateur n'est pas encore recueillie : le registre indique son identité et
 son habilitation figées au moment de l'enregistrement, qui a saisi la vérification et quand, et
 où se trouve le rapport. La signature viendra avec la saisie sur le terrain.
+
+## Export complet
+
+Vos données vous appartiennent : `gwiriek export` écrit tout le contenu de l'instance dans un
+document JSON documenté et versionné (`"format": "gwiriek-export"`, `"format_version": 1`) :
+normes, fabricants, modèles, personnes, vérificateurs, et articles avec leur journal des
+statuts, leurs affectations, leurs vérifications et leurs pièces jointes. Les enregistrements
+gardent leurs identifiants, et les références entre eux utilisent ces identifiants. Les champs
+calculés (fin de vie, échéances, qualification) décrivent la situation au moment de l'export.
+
+`gwiriek export --archive -o export.zip` produit une archive avec `export.json` et tous les
+fichiers (pièces jointes, rapports de vérification, habilitations) sous `files/`. Les fichiers
+référencés mais absents du stockage sont signalés et listés dans `missing-files.txt`.
+
+Dans l'admin, les superutilisateurs ont un lien « Exporter toutes les données » dans l'en-tête,
+qui télécharge l'archive. Les comptes de l'admin et le journal des récapitulatifs par e-mail ne
+sont pas exportés.
 
 ## Alertes par e-mail
 

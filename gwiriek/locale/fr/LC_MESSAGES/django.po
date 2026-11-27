@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 13:52+0100\n"
+"POT-Creation-Date: 2026-11-27 18:52+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -277,6 +277,20 @@ msgstr "E-mail"
 msgid "Active"
 msgstr "Actif"
 
+msgid "a ZIP archive is not printed on a terminal: use --output FILE."
+msgstr ""
+"une archive ZIP ne s'affiche pas dans un terminal : utilisez --output "
+"FICHIER."
+
+#, python-format
+msgid "missing file: %(path)s"
+msgstr "fichier manquant : %(path)s"
+
+#, python-format
+msgid "Export written to %(path)s (%(count)d items, %(files)d files)."
+msgstr ""
+"Export écrit dans %(path)s (%(count)d article(s), %(files)d fichier(s))."
+
 msgid "a PDF is not printed on a terminal: use --output FILE."
 msgstr "un PDF ne s'affiche pas dans un terminal : utilisez --output FICHIER."
 
@@ -480,6 +494,26 @@ msgstr "toutes les familles dans le périmètre"
 msgid "export the list of qualified persons as CSV (R4323-100)"
 msgstr "exporter la liste des personnes qualifiées en CSV (R4323-100)"
 
+msgid "export every record as JSON, or a ZIP archive with the files"
+msgstr ""
+"exporter toutes les données en JSON, ou une archive ZIP avec les fichiers"
+
+msgid ""
+"Full export of the instance, to leave Gwiriek or keep a backup: catalogue, "
+"people, inspectors and items with their status log, assignments, inspections "
+"and attachments. With --archive, a ZIP holds export.json and every file."
+msgstr ""
+"Export complet de l'instance, pour quitter Gwiriek ou garder une "
+"sauvegarde : catalogue, personnes, vérificateurs et articles avec leur "
+"journal des statuts, leurs affectations, leurs vérifications et leurs pièces "
+"jointes. Avec --archive, un ZIP contient export.json et tous les fichiers."
+
+msgid "write to this file instead of stdout"
+msgstr "écrire dans ce fichier plutôt que sur la sortie standard"
+
+msgid "ZIP archive with the attached files"
+msgstr "archive ZIP avec les fichiers joints"
+
 msgid "safety register: life records as PDF or CSV (R4323-101)"
 msgstr "registre de sécurité : fiches de vie en PDF ou CSV (R4323-101)"
 
@@ -495,9 +529,6 @@ msgstr ""
 
 msgid "output format (default: csv)"
 msgstr "format de sortie (par défaut : csv)"
-
-msgid "write to this file instead of stdout"
-msgstr "écrire dans ce fichier plutôt que sur la sortie standard"
 
 msgid "only this item: id, internal label or serial number (repeatable)"
 msgstr ""
@@ -1797,3 +1828,6 @@ msgstr "Administration de Django"
 
 msgid "Language"
 msgstr "Langue"
+
+msgid "Export all data"
+msgstr "Exporter toutes les données"

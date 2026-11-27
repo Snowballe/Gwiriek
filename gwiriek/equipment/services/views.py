@@ -79,6 +79,26 @@ class PersonView:
     last_name: str
     email: str
     active: bool
+    notes: str
+
+
+@dataclass(frozen=True)
+class StandardView:
+    """A European standard."""
+
+    code: str
+    title: str
+
+
+@dataclass(frozen=True)
+class AttachmentView:
+    """A file attached to an item; ``file`` is its path in the media storage."""
+
+    id: int
+    item_id: int
+    file: str
+    description: str
+    uploaded_at: datetime
 
 
 @dataclass(frozen=True)
@@ -240,6 +260,7 @@ class ItemDetail:
     status_history: list[StatusChangeView]
     next_inspection: InspectionDeadlineView
     inspections: list[InspectionView]
+    attachments: list[AttachmentView]
 
 
 @dataclass(frozen=True)
@@ -334,6 +355,33 @@ class SafetyRegister:
     retention_years: int
     includes_old_retired: bool
     entries: list[RegisterEntry]
+    disclaimer: str
+
+
+@dataclass(frozen=True)
+class DataExport:
+    """Every record of an instance, to leave Gwiriek or to keep a full backup.
+
+    Records keep their ids, and references between them use those ids. Computed fields (end
+    of life, deadlines, qualification) are informative: they describe the situation on
+    ``exported_at``. ``files`` lists the paths, in the media storage, of every attached
+    file, inspection report and written authorization; an archive export holds them under
+    ``files/``.
+    """
+
+    format: str
+    format_version: int
+    gwiriek_version: str
+    exported_at: datetime
+    company_name: str
+    company_details: str
+    standards: list[StandardView]
+    manufacturers: list[ManufacturerView]
+    product_models: list[ProductModelDetail]
+    people: list[PersonView]
+    inspectors: list[InspectorView]
+    items: list[ItemDetail]
+    files: list[str]
     disclaimer: str
 
 
@@ -467,6 +515,7 @@ def person_view(person: models.Person) -> PersonView:
         last_name=person.last_name,
         email=person.email,
         active=person.active,
+        notes=person.notes,
     )
 
 
@@ -650,6 +699,16 @@ def item_detail(item: models.Item, today: date) -> ItemDetail:
         ],
         next_inspection=inspection_deadline_view(item_inspection_deadline(item), today),
         inspections=[inspection_view(i) for i in item.inspections.all()],
+        attachments=[
+            AttachmentView(
+                id=a.pk,
+                item_id=a.item_id,
+                file=a.file.name or "",
+                description=a.description,
+                uploaded_at=a.uploaded_at,
+            )
+            for a in item.attachments.all()
+        ],
     )
 
 

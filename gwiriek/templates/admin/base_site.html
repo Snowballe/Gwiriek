@@ -26,3 +26,8 @@
   <button type="submit">OK</button>
 </form>
 {% endblock %}
+
+{% block userlinks %}
+{% if user.is_superuser %}<a href="{% url 'gwiriek_export' %}">{% translate "Export all data" %}</a> /{% endif %}
+{{ block.super }}
+{% endblock %}

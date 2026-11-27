@@ -57,7 +57,7 @@ def items_queryset() -> QuerySet[Item]:
 
 def detail_queryset() -> QuerySet[Item]:
     """Items with everything a life record needs, loaded in a fixed number of queries."""
-    return items_queryset().prefetch_related("status_changes")
+    return items_queryset().prefetch_related("status_changes", "attachments")
 
 
 # --- Lookup ---------------------------------------------------------------------------------

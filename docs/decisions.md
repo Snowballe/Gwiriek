@@ -38,3 +38,6 @@
 | 2026-11-27 | Campaign mode: with a period, only items inspected in it, with only those inspections | Matches a yearly inspection campaign handed to a client or an auditor. |
 | 2026-11-27 | User company (Copalme field 12) from `GWIRIEK_COMPANY_NAME` and `GWIRIEK_COMPANY_DETAILS` | One company per instance until multi-company support; settings avoid a singleton model. |
 | 2026-11-27 | No inspector signature yet (Copalme field 10): the register shows the frozen identity and authorization, the recorder and the report location | A typed name is not a signature; a real one comes with the field workflow (step 4). |
+| 2026-11-27 | Full export as a versioned JSON document (`gwiriek-export`, version 1) built from the existing views, with an optional ZIP of the files | Reversibility is the project's promise against SaaS tools; reusing the views keeps one JSON contract, ids keep references resolvable. |
+| 2026-11-27 | The full export is not an MCP tool, and is restricted to superusers in the admin | It holds every record and file at once, too large for a tool result, and the whole company's data should not be one click away for any staff account. |
+| 2026-11-27 | Admin accounts and e-mail digest logs are not exported | Operational data of one installation, not PPE records; passwords hashes must not travel in an export. |
