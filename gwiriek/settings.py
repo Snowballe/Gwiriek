@@ -41,6 +41,22 @@ SECRET_KEY = os.environ.get("GWIRIEK_SECRET_KEY") or secrets.token_urlsafe(50)
 ALLOWED_HOSTS = _env_list("GWIRIEK_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = _env_list("GWIRIEK_CSRF_TRUSTED_ORIGINS")
 
+# Served over HTTPS by a reverse proxy (Caddy, nginx) that terminates TLS and sets
+# X-Forwarded-Proto: trust that header, keep cookies on HTTPS and redirect plain HTTP.
+# Only enable it when every request goes through such a proxy.
+HTTPS = _env_bool("GWIRIEK_HTTPS")
+if HTTPS:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+# HTTP Strict Transport Security, in seconds; 0 leaves it to the proxy. Read Django's
+# documentation before enabling it: browsers remember it.
+SECURE_HSTS_SECONDS = int(os.environ.get("GWIRIEK_HSTS_SECONDS", "0"))
+
+# System checks to silence, e.g. mail.E001 for an instance that sends no e-mail.
+SILENCED_SYSTEM_CHECKS = _env_list("GWIRIEK_SILENCED_SYSTEM_CHECKS")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -53,6 +69,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves collected static files, so no web server needs access to them.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",

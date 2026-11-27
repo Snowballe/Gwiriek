@@ -9,17 +9,20 @@ from datetime import timedelta
 from typing import Any, ClassVar
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib import messages as admin_messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import URLPattern, path, reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.views.static import serve
 
 from gwiriek.equipment import models
 from gwiriek.equipment.services import assignments as assignment_services
@@ -645,6 +648,14 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
                 started_on=form.cleaned_data.get("assign_date"),
             )
             obj.refresh_from_db()
+
+
+def media_view(request: HttpRequest, path: str) -> HttpResponseBase:
+    """Serve an uploaded file to logged-in staff (wrapped by ``admin_view`` in the URLs).
+
+    Fine for the few files of a small company; Django refuses paths outside MEDIA_ROOT.
+    """
+    return serve(request, path, document_root=str(settings.MEDIA_ROOT))
 
 
 def export_view(request: HttpRequest) -> HttpResponse:

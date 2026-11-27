@@ -47,3 +47,8 @@
 | 2026-11-27 | Unknown manufacturers, models (family required) and people are created and reported | A first import starts from an empty catalogue; created models have no lifespan data, so their end of life stays undetermined and visible in `due`. |
 | 2026-11-27 | No inspection history in the import | An inspection needs a qualified inspector and a full checklist; importing weaker records would dilute the register. Imported items count as never inspected. |
 | 2026-11-27 | The MCP import tool is a dry run by default | An assistant converting a spreadsheet shows the report before anything is written. |
+| 2026-11-28 | CI also runs the tests on PostgreSQL 17 | PostgreSQL is the production database for shared hosts; SQLite alone hid nothing so far, but nothing proved it either. |
+| 2026-11-28 | gunicorn and WhiteNoise are dependencies | A self-hosted instance runs without Docker and without giving the proxy access to static files (it may live on another host). |
+| 2026-11-28 | `GWIRIEK_HTTPS` trusts `X-Forwarded-Proto` and turns on secure cookies and HTTPS redirection | One switch for the usual setup behind Caddy or nginx; off by default because a direct exposure would let clients forge the header. |
+| 2026-11-28 | Uploaded files are served by a Django view to logged-in staff, also in production | Inspection reports and authorizations are not public; a few files per company do not need a dedicated file server. |
+| 2026-11-28 | `GWIRIEK_SILENCED_SYSTEM_CHECKS` | An instance without e-mail or with HSTS set by the proxy can still pass `check --deploy` without code changes. |

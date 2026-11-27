@@ -17,6 +17,7 @@ et registre de sécurité.
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Lancement](#lancement)
+- [Mise en production](#mise-en-production)
 - [Ligne de commande](#ligne-de-commande)
 - [Serveur MCP](#serveur-mcp)
 - [Fin de vie calculée](#fin-de-vie-calculée)
@@ -96,6 +97,75 @@ uv run gwiriek manage runserver      # admin sur http://127.0.0.1:8000/
 ```
 
 `gwiriek manage <commande>` transmet la commande à Django, comme `python manage.py`.
+
+Pour essayer depuis un téléphone sur le même réseau :
+`GWIRIEK_ALLOWED_HOSTS=192.168.1.20 uv run gwiriek manage runserver 0.0.0.0:8000` (remplacez
+par l'adresse de la machine), puis ouvrez `http://192.168.1.20:8000/` sur le téléphone.
+
+## Mise en production
+
+Gwiriek se sert avec gunicorn (inclus), derrière un proxy inverse qui termine le TLS (Caddy,
+nginx). WhiteNoise sert les fichiers statiques depuis l'application : le proxy n'a besoin
+d'aucun accès aux fichiers. Les fichiers déposés (pièces jointes, rapports, habilitations)
+ne sont servis qu'aux comptes de l'admin connectés.
+
+```bash
+uv sync --locked --extra postgres        # sans --extra pour SQLite
+uv run --env-file .env gwiriek manage migrate
+uv run --env-file .env gwiriek manage collectstatic --noinput
+uv run --env-file .env gwiriek manage check --deploy
+uv run --env-file .env gwiriek manage createsuperuser
+```
+
+Variables à régler dans `.env` en plus de la base et des e-mails :
+
+| Variable | Rôle |
+|---|---|
+| `GWIRIEK_SECRET_KEY` | clé secrète persistante |
+| `GWIRIEK_ALLOWED_HOSTS` | nom servi, ex. `epi.example.org` |
+| `GWIRIEK_CSRF_TRUSTED_ORIGINS` | origine HTTPS, ex. `https://epi.example.org` |
+| `GWIRIEK_HTTPS` | `true` derrière un proxy TLS qui transmet `X-Forwarded-Proto` : cookies sécurisés, redirection vers HTTPS |
+| `GWIRIEK_HSTS_SECONDS` | HSTS envoyé par Gwiriek (0 par défaut : laissé au proxy) |
+| `GWIRIEK_STATIC_ROOT`, `GWIRIEK_MEDIA_ROOT` | fichiers statiques collectés, fichiers déposés (à sauvegarder) |
+| `GWIRIEK_SILENCED_SYSTEM_CHECKS` | contrôles à taire, ex. `mail.E001` pour une instance sans e-mail, `security.W004` si le proxy envoie HSTS |
+
+N'activez `GWIRIEK_HTTPS` que si toutes les requêtes passent par le proxy : l'en-tête
+`X-Forwarded-Proto` est cru sur parole.
+
+Service systemd, `/etc/systemd/system/gwiriek.service` :
+
+```ini
+[Unit]
+Description=Gwiriek (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=gwiriek
+Group=gwiriek
+WorkingDirectory=/opt/gwiriek
+EnvironmentFile=/opt/gwiriek/.env
+ExecStart=/opt/gwiriek/.venv/bin/gunicorn gwiriek.wsgi:application --bind 0.0.0.0:8000 --workers 3
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gwiriek
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Avec `GWIRIEK_MEDIA_ROOT=/var/lib/gwiriek/media` et `GWIRIEK_STATIC_ROOT=/var/lib/gwiriek/static`.
+Limitez l'accès au port 8000 au proxy (pare-feu). Exemple de Caddyfile :
+
+```caddyfile
+epi.example.org {
+    reverse_proxy 10.0.0.42:8000
+}
+```
+
+Sauvegardez la base et `GWIRIEK_MEDIA_ROOT` ; `gwiriek export --archive` donne en plus une copie
+lisible de tout le contenu.
 
 ## Ligne de commande
 

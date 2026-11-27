@@ -7,6 +7,7 @@ from typing import get_args
 
 import pytest
 from asgiref.sync import sync_to_async
+from django.db import connections
 from mcp import Client, StdioServerParameters
 from mcp.types import TextContent
 
@@ -54,6 +55,9 @@ def anyio_backend():
 async def client():
     async with Client(build_server(), raise_exceptions=True) as c:
         yield c
+    # sync_to_async runs the ORM in a dedicated thread: close its connection, or PostgreSQL
+    # refuses to drop the test database at the end of the session.
+    await sync_to_async(connections.close_all)()
 
 
 def test_literals_match_model_choices():

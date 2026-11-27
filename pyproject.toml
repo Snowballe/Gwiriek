@@ -16,8 +16,10 @@ classifiers = [
 dependencies = [
     "django>=6.1,<6.2",
     "django-stubs-ext>=6.1",
+    "gunicorn>=23",
     "mcp>=2.3,<3",
     "reportlab>=4.4",
+    "whitenoise>=6.9",
 ]
 
 [project.optional-dependencies]
@@ -51,6 +53,8 @@ packages = ["gwiriek"]
 DJANGO_SETTINGS_MODULE = "gwiriek.settings"
 testpaths = ["tests"]
 addopts = "--strict-markers"
+# WhiteNoise warns when collectstatic has not been run, as in tests.
+filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.ruff]
 line-length = 100

@@ -178,7 +178,9 @@ def test_manage_passthrough(capsys, db):
     assert "no issues" in out or "aucun problème" in out.lower()
 
 
-def test_load_demo_data_is_idempotent(capsys, db):
+def test_load_demo_data_is_idempotent(capsys, transactional_db):
+    # Management commands close the database connections when they end: outside a test
+    # transaction, so the next query reconnects (PostgreSQL would fail inside one).
     assert main(["manage", "load_demo_data"]) == EXIT_OK
     assert main(["manage", "load_demo_data"]) == EXIT_OK
     out, _err = capsys.readouterr()
