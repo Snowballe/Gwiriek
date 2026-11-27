@@ -46,8 +46,18 @@ def items_queryset() -> QuerySet[Item]:
     """Items with what summaries need, loaded in a fixed number of queries."""
     return Item.objects.select_related("product_model__manufacturer").prefetch_related(
         Prefetch("assignments", queryset=Assignment.objects.select_related("person")),
-        Prefetch("inspections", queryset=Inspection.objects.order_by("-inspected_on", "-id")),
+        Prefetch(
+            "inspections",
+            queryset=Inspection.objects.select_related("inspector__person").order_by(
+                "-inspected_on", "-id"
+            ),
+        ),
     )
+
+
+def detail_queryset() -> QuerySet[Item]:
+    """Items with everything a life record needs, loaded in a fixed number of queries."""
+    return items_queryset().prefetch_related("status_changes")
 
 
 # --- Lookup ---------------------------------------------------------------------------------
@@ -162,7 +172,8 @@ def list_items(
 
 def get_item(ref: int | str) -> ItemDetail:
     """Return the full life record of an item (see :func:`resolve_item` for ``ref``)."""
-    return item_detail(resolve_item(ref), today())
+    item = resolve_item(ref)
+    return item_detail(detail_queryset().get(pk=item.pk), today())
 
 
 # --- Validation and saving ------------------------------------------------------------------

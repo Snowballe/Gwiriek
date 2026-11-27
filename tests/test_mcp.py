@@ -35,6 +35,7 @@ EXPECTED_TOOLS = {
     "record_inspection",
     "change_item_status",
     "assign_item",
+    "get_safety_register",
 }
 
 # Tools run in worker threads: data must be committed to be visible there, and the ORM
@@ -240,6 +241,24 @@ async def test_change_status_and_assign(client, harness_model, make_item, person
     assert "[not_allowed]" in issued.content[0].text
 
 
+async def test_safety_register_tool(client, harness_model, make_item, months_ago):
+    await sync_to_async(make_item)(harness_model, label="H-1", manufactured_on=months_ago(24))
+    result = await client.call_tool("get_safety_register", {"refs": ["H-1"]})
+    assert not result.is_error
+    register = result.structured_content
+    [entry] = register["entries"]
+    assert entry["item"]["label"] == "H-1"
+    assert entry["standards"] == ["EN 358", "EN 361"]
+    assert register["retention_years"] == 5
+    assert register["disclaimer"]
+
+    refused = await client.call_tool(
+        "get_safety_register", {"inspected_from": "2026-02-01", "inspected_until": "2026-01-01"}
+    )
+    assert refused.is_error
+    assert "[invalid]" in refused.content[0].text
+
+
 @pytest.mark.django_db(transaction=False)
 async def test_real_stdio_session(tmp_path):
     """Launch ``gwiriek mcp`` as a subprocess and talk to it over stdio."""
@@ -283,3 +302,8 @@ async def test_real_stdio_session(tmp_path):
         [message] = result.content
         assert isinstance(message, TextContent)
         assert "[not_allowed]" in message.text
+
+        result = await stdio_client.call_tool("get_safety_register", {"refs": ["DEMO-H02"]})
+        assert not result.is_error, result.content
+        [entry] = result.structured_content["entries"]
+        assert entry["item"]["inspections"][0]["actor"] == "mcp"

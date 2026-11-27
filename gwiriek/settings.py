@@ -132,3 +132,8 @@ DEFAULT_FROM_EMAIL = os.environ.get("GWIRIEK_DEFAULT_FROM_EMAIL", "gwiriek@local
 
 # Addresses that receive the digest of due items (gwiriek notify).
 GWIRIEK_ALERT_RECIPIENTS = _env_list("GWIRIEK_ALERT_RECIPIENTS")
+
+# User company, printed on the safety register (Copalme field 12): name, and free details
+# such as address and SIRET number.
+GWIRIEK_COMPANY_NAME = os.environ.get("GWIRIEK_COMPANY_NAME", "")
+GWIRIEK_COMPANY_DETAILS = os.environ.get("GWIRIEK_COMPANY_DETAILS", "").replace("\\n", "\n")

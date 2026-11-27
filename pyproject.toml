@@ -17,6 +17,7 @@ dependencies = [
     "django>=6.1,<6.2",
     "django-stubs-ext>=6.1",
     "mcp>=2.3,<3",
+    "reportlab>=4.4",
 ]
 
 [project.optional-dependencies]
@@ -36,6 +37,7 @@ dev = [
     "pytest>=9.2",
     "pytest-django>=4.14",
     "ruff>=0.17",
+    "types-reportlab>=5.1.0.20261122",
 ]
 
 [build-system]

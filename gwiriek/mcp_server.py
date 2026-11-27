@@ -26,6 +26,7 @@ from gwiriek.equipment.services import (
     inspectors,
     items,
     people,
+    register,
 )
 from gwiriek.equipment.services.errors import ServiceError
 from gwiriek.equipment.services.views import (
@@ -39,6 +40,7 @@ from gwiriek.equipment.services.views import (
     PersonView,
     ProductModelDetail,
     ProductModelSummary,
+    SafetyRegister,
 )
 
 MCP_ACTOR = "mcp"
@@ -59,6 +61,8 @@ assignments and computed end of life.
   model needs a result (ok, nok, na); a "nok" point only allows quarantine or retire.
   Recorded inspections cannot be modified: correct one by recording a new inspection.
 - Write tools record the actor "mcp" in the audit log.
+- get_safety_register returns the safety register (life records and inspections); retired
+  items are kept 5 years after retirement.
 - This server cannot delete anything.
 """
 
@@ -281,6 +285,40 @@ def build_server() -> MCPServer:
         whichever is earlier; without either it is overdue.
         """
         return due.due_items(within_days=within_days, inspections_only=True)
+
+    @server.tool(title="Get the safety register", annotations=READ_ONLY)
+    @service_tool
+    def get_safety_register(
+        refs: Annotated[
+            list[str] | None,
+            Field(description="Only these items: ids, internal labels or serial numbers."),
+        ] = None,
+        family: Annotated[FamilyName | None, Field(description="Only this family.")] = None,
+        inspected_from: Annotated[
+            date | None,
+            Field(description="Campaign start: items inspected from this day, those only."),
+        ] = None,
+        inspected_until: Annotated[
+            date | None,
+            Field(description="Campaign end: items inspected until this day, those only."),
+        ] = None,
+        include_old_retired: Annotated[
+            bool, Field(description="Also items retired more than 5 years ago.")
+        ] = False,
+    ) -> SafetyRegister:
+        """Return the safety register (R4323-101): every item's life record and inspections.
+
+        Entries hold the Copalme identification fields, dates, indicative end of life,
+        assignments, status history and periodic inspections. The PDF and CSV renderings
+        are produced with the ``gwiriek register`` command or from the admin.
+        """
+        return register.safety_register(
+            item_refs=refs,
+            family=family,
+            inspected_from=inspected_from,
+            inspected_until=inspected_until,
+            include_old_retired=include_old_retired,
+        )
 
     @server.tool(title="Record an inspection", annotations=CREATES)
     @service_tool

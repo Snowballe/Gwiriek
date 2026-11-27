@@ -21,6 +21,7 @@ et registre de sécurité.
 - [Serveur MCP](#serveur-mcp)
 - [Fin de vie calculée](#fin-de-vie-calculée)
 - [Vérifications périodiques](#vérifications-périodiques)
+- [Registre de sécurité](#registre-de-sécurité)
 - [Alertes par e-mail](#alertes-par-e-mail)
 - [Développement](#développement)
 - [Licence](#licence)
@@ -45,6 +46,9 @@ et registre de sécurité.
   Une vérification enregistrée n'est plus modifiable.
 - **Fin de vie calculée** et **échéances** : fins de vie et vérifications dépassées ou
   proches, stock compris, et fins de vie impossibles à calculer faute de données.
+- **Registre de sécurité** : fiches de vie en PDF (une page de garde, une fiche par article) ou
+  en CSV (une ligne par vérification), complètes ou par campagne de vérification, avec les
+  champs du guide Copalme ; articles rebutés conservés 5 ans.
 - **Alertes par e-mail** : récapitulatif des échéances, à planifier avec cron ou systemd.
 - **Interfaces** : admin Django en français ou en anglais (sélecteur dans l'en-tête, langue du navigateur par défaut), commande `gwiriek`, serveur MCP. La CLI et le serveur MCP suivent `GWIRIEK_LANGUAGE_CODE` (`fr` par défaut, `en` possible).
 
@@ -109,6 +113,8 @@ uv run gwiriek inspections add DEMO-R02 --inspector 2 --decision quarantine --co
     --point 1=ok --point 2=nok --point 3=ok --point 4=ok \
     --report-received 2026-11-20 --archive-location "Classeur VGP 2026"
 uv run gwiriek inspections list --item DEMO-H02 --since 2026-01-01
+uv run gwiriek register --format pdf -o registre.pdf
+uv run gwiriek register --since 2026-01-01 --until 2026-03-31 > campagne-t1.csv
 uv run gwiriek notify --within 30
 uv run gwiriek catalog models --family rope
 uv run gwiriek catalog add-model --manufacturer Petzl --name "AVAO BOD FAST" \
@@ -128,6 +134,7 @@ uv run gwiriek people list
 | `inspectors export` | liste des personnes qualifiées en CSV (R4323-100), ou JSON avec `--json` |
 | `inspections add` | enregistrer une vérification (`--point POINT=ok\|nok\|na`, par texte ou numéro) |
 | `inspections list`, `show` | historique des vérifications, filtrable par article, date, vérificateur |
+| `register` | registre de sécurité en CSV (défaut) ou PDF (`--format pdf -o FICHIER`), JSON avec `--json` |
 | `notify` | envoyer le récapitulatif des échéances par e-mail |
 | `catalog manufacturers`, `models`, `show` | lire le catalogue |
 | `catalog add-manufacturer`, `add-model` | compléter le catalogue |
@@ -135,7 +142,7 @@ uv run gwiriek people list
 | `mcp` | serveur MCP sur stdio |
 | `manage` | commande de gestion Django |
 
-`articles` a pour alias `items`. Les références ambiguës se préfixent par `id:`, `label:` ou
+`articles` a pour alias `items`, `register` a pour alias `registre`. Les références ambiguës se préfixent par `id:`, `label:` ou
 `serial:`. Les écritures sont attribuées à `cli:<utilisateur>` dans le journal d'audit ;
 `--actor` change ce nom.
 
@@ -162,6 +169,7 @@ construit avec le SDK Python officiel.
 | `list_inspections_due` | vérifications en retard ou à échéance |
 | `list_inspectors` | vérificateurs, habilitation et périmètre |
 | `get_inspection_history` | vérifications d'un article |
+| `get_safety_register` | registre de sécurité (JSON) : fiches de vie et vérifications |
 | `list_manufacturers` | fabricants |
 | `search_product_models` | rechercher dans le catalogue |
 | `get_product_model` | modèle : durées de vie et source, notices, points de contrôle |
@@ -260,6 +268,34 @@ si le vérificateur le demande, jamais après la fin de vie ; aucune après un r
 d'achat ; sans aucune des deux, la vérification est due immédiatement.
 
 Une vérification enregistrée n'est pas modifiable : on corrige par une nouvelle vérification.
+
+## Registre de sécurité
+
+Le registre de sécurité (R4323-101 et 102) rassemble les fiches de vie des articles : les
+champs d'identification du guide Copalme (§8.3), les dates, la fin de vie indicative, les
+affectations, l'historique des statuts et les vérifications périodiques avec le vérificateur,
+la décision, les points non conformes, les observations, la prochaine échéance et le rapport.
+
+- **PDF** : une page de garde (entreprise, date d'édition, périmètre, sommaire), puis une fiche
+  de vie par page ; à imprimer ou à archiver tel quel.
+- **CSV** : une ligne par vérification, une seule pour un article jamais vérifié ; séparateur
+  point-virgule, dates ISO, décimales selon la langue.
+- **JSON** : `gwiriek register --json` ou l'outil MCP `get_safety_register`.
+
+Depuis l'admin : actions « Exporter le registre de sécurité (PDF / CSV) » sur les articles
+sélectionnés, et bouton « Télécharger la fiche de vie (PDF) » sur la fiche d'un article. Depuis
+la CLI : `gwiriek register`, filtrable par article (`--item`), famille (`--family`) ou
+campagne (`--since`, `--until` : seuls les articles vérifiés dans la période, avec ces
+vérifications).
+
+Les articles rebutés restent dans le registre 5 ans après leur mise au rebut (D4711-3, guide
+Copalme) ; `--all-retired` les garde tous, et un article demandé explicitement apparaît
+toujours. L'entreprise utilisatrice (champ 12 du guide) vient de `GWIRIEK_COMPANY_NAME` et
+`GWIRIEK_COMPANY_DETAILS`.
+
+La signature du vérificateur n'est pas encore recueillie : le registre indique son identité et
+son habilitation figées au moment de l'enregistrement, qui a saisi la vérification et quand, et
+où se trouve le rapport. La signature viendra avec la saisie sur le terrain.
 
 ## Alertes par e-mail
 

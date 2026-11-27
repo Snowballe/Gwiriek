@@ -301,6 +301,42 @@ class DigestResult:
     fingerprint: str
 
 
+@dataclass(frozen=True)
+class RegisterEntry:
+    """One item of the safety register: its life record and catalogue references.
+
+    ``retirement_reason`` is the reason given when the item was retired (empty otherwise).
+    """
+
+    item: ItemDetail
+    manufacturer_contact: str
+    reference: str
+    standards: list[str]
+    retirement_reason: str
+
+
+@dataclass(frozen=True)
+class SafetyRegister:
+    """Safety register of PPE against falls from height (R4323-101 and 102, Copalme).
+
+    ``inspected_from`` and ``inspected_until`` bound a campaign: when either is set, only
+    items inspected in the period are listed, with only those inspections. Retired items are
+    kept ``retention_years`` after their retirement, older ones only when
+    ``includes_old_retired`` is true.
+    """
+
+    company_name: str
+    company_details: str
+    generated_at: datetime
+    as_of: date
+    inspected_from: date | None
+    inspected_until: date | None
+    retention_years: int
+    includes_old_retired: bool
+    entries: list[RegisterEntry]
+    disclaimer: str
+
+
 # --- Builders -------------------------------------------------------------------------------
 
 
@@ -565,9 +601,20 @@ def _float(value: Decimal | None) -> float | None:
 
 
 def item_detail(item: models.Item, today: date) -> ItemDetail:
-    """Build the full life record view of an item."""
+    """Build the full life record view of an item.
+
+    Load the item with :func:`gwiriek.equipment.services.items.detail_queryset` so related
+    records come from prefetched data.
+
+    Args:
+        item: The item.
+        today: Reference day for remaining days.
+
+    Returns:
+        The life record.
+    """
     pm = item.product_model
-    assignments = list(item.assignments.select_related("person").all())
+    assignments = list(item.assignments.all())
     current = next((a for a in assignments if a.ended_on is None), None)
     return ItemDetail(
         id=item.pk,
@@ -602,12 +649,7 @@ def item_detail(item: models.Item, today: date) -> ItemDetail:
             for c in item.status_changes.all()
         ],
         next_inspection=inspection_deadline_view(item_inspection_deadline(item), today),
-        inspections=[
-            inspection_view(i)
-            for i in item.inspections.select_related(
-                "item__product_model__manufacturer", "inspector__person"
-            )
-        ],
+        inspections=[inspection_view(i) for i in item.inspections.all()],
     )
 
 

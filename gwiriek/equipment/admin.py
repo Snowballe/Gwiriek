@@ -9,9 +9,11 @@ from typing import Any, ClassVar
 
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
-from django.urls import reverse
+from django.shortcuts import get_object_or_404
+from django.urls import URLPattern, path, reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -21,6 +23,8 @@ from gwiriek.equipment.services import assignments as assignment_services
 from gwiriek.equipment.services import inspections as inspection_services
 from gwiriek.equipment.services import inspectors as inspector_services
 from gwiriek.equipment.services import items as item_services
+from gwiriek.equipment.services import register as register_services
+from gwiriek.equipment.services import register_pdf
 from gwiriek.equipment.services._common import today
 from gwiriek.equipment.services.end_of_life import DISCLAIMER, Basis
 from gwiriek.equipment.services.errors import ServiceError
@@ -362,6 +366,7 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
     list_select_related = ("product_model__manufacturer",)
     autocomplete_fields = ("product_model",)
     readonly_fields = (
+        "life_record",
         "end_of_life_detail",
         "inspection_detail",
         "retired_on",
@@ -369,10 +374,20 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
         "updated_at",
     )
     inlines = (AttachmentInline, InspectionInline, AssignmentInline, StatusChangeInline)
+    actions = ("export_register_pdf", "export_register_csv")
     fieldsets = (
         (
             None,
-            {"fields": ("product_model", "serial_number", "lot_number", "label", "notes")},
+            {
+                "fields": (
+                    "product_model",
+                    "serial_number",
+                    "lot_number",
+                    "label",
+                    "notes",
+                    "life_record",
+                )
+            },
         ),
         (
             _("Dates and end of life"),
@@ -414,6 +429,56 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
     def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         """Life records are kept: retire an item instead of deleting it."""
         return False
+
+    def get_urls(self) -> list[URLPattern]:
+        """Add the life record PDF of one item."""
+        own = [
+            path(
+                "<int:item_id>/life-record.pdf",
+                self.admin_site.admin_view(self.life_record_pdf),
+                name="equipment_item_life_record",
+            )
+        ]
+        return own + super().get_urls()
+
+    def life_record_pdf(self, request: HttpRequest, item_id: int) -> HttpResponse:
+        """Download one item's life record as PDF."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        get_object_or_404(models.Item, pk=item_id)
+        register = register_services.safety_register(item_ids=[item_id])
+        return _download(
+            register_pdf.register_pdf(register), "application/pdf", f"fiche-de-vie-{item_id}.pdf"
+        )
+
+    @admin.display(description=_("life record"))
+    def life_record(self, obj: models.Item) -> str:
+        """Link to the life record PDF."""
+        if obj.pk is None:
+            return "-"
+        return format_html(
+            '<a class="button" href="{}">{}</a>',
+            reverse("admin:equipment_item_life_record", args=[obj.pk]),
+            gettext("Download the life record (PDF)"),
+        )
+
+    @admin.action(description=_("Export the safety register (PDF)"))
+    def export_register_pdf(
+        self, request: HttpRequest, queryset: QuerySet[models.Item]
+    ) -> HttpResponse:
+        """Download the life records of the selected items as one PDF."""
+        register = register_services.safety_register(item_ids=queryset.values_list("pk", flat=True))
+        return _download(register_pdf.register_pdf(register), "application/pdf", "registre.pdf")
+
+    @admin.action(description=_("Export the safety register (CSV)"))
+    def export_register_csv(
+        self, request: HttpRequest, queryset: QuerySet[models.Item]
+    ) -> HttpResponse:
+        """Download the life records of the selected items as CSV."""
+        register = register_services.safety_register(item_ids=queryset.values_list("pk", flat=True))
+        return _download(
+            register_services.register_csv(register), "text/csv; charset=utf-8", "registre.csv"
+        )
 
     @admin.display(description=_("family"), ordering="product_model__family")
     def family(self, obj: models.Item) -> str:
@@ -513,6 +578,12 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
                 started_on=form.cleaned_data.get("assign_date"),
             )
             obj.refresh_from_db()
+
+
+def _download(content: str | bytes, content_type: str, filename: str) -> HttpResponse:
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
 
 
 def _field_label(model: type[models.Item], name: str) -> str:

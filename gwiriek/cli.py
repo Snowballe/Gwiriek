@@ -692,6 +692,46 @@ def _inspectors_export(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _register(args: argparse.Namespace) -> int:
+    from django.utils.translation import gettext as _
+
+    from gwiriek.equipment.services import register, register_pdf
+
+    if args.format == "pdf" and not args.json and not args.output and sys.stdout.isatty():
+        print(
+            "gwiriek: " + _("a PDF is not printed on a terminal: use --output FILE."),
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    result = register.safety_register(
+        item_refs=args.item,
+        family=args.family,
+        inspected_from=args.since,
+        inspected_until=args.until,
+        include_old_retired=args.all_retired,
+    )
+    if args.json:
+        _print_json(result)
+        return EXIT_OK
+    content: bytes = (
+        register_pdf.register_pdf(result)
+        if args.format == "pdf"
+        else register.register_csv(result).encode()
+    )
+    if args.output:
+        with open(args.output, "wb") as fh:
+            fh.write(content)
+        print(
+            _("Register written to %(path)s (%(count)d items).")
+            % {"path": args.output, "count": len(result.entries)},
+            file=sys.stderr,
+        )
+    else:
+        sys.stdout.buffer.write(content)
+        sys.stdout.flush()
+    return EXIT_OK
+
+
 def _inspections_add(args: argparse.Namespace) -> int:
     from gwiriek.equipment.services import inspections
 
@@ -913,6 +953,47 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--all", action="store_true", help=_("include inactive inspectors"))
     p.set_defaults(handler=_inspectors_export)
+
+    # register
+    p = commands.add_parser(
+        "register",
+        aliases=["registre"],
+        parents=[common],
+        help=_("safety register: life records as PDF or CSV (R4323-101)"),
+        description=_(
+            "Safety register of PPE against falls from height: identification, dates, "
+            "indicative end of life, assignments and periodic inspections of every item. "
+            "Retired items are kept 5 years after their retirement."
+        ),
+    )
+    p.add_argument(
+        "--format", choices=("csv", "pdf"), default="csv", help=_("output format (default: csv)")
+    )
+    p.add_argument("-o", "--output", help=_("write to this file instead of stdout"))
+    p.add_argument(
+        "--item",
+        action="append",
+        metavar="REF",
+        help=_("only this item: id, internal label or serial number (repeatable)"),
+    )
+    p.add_argument("--family", choices=Family.values, help=_("only this family"))
+    p.add_argument(
+        "--since",
+        "--from",
+        type=_iso_date,
+        help=_("campaign: items inspected from this day (YYYY-MM-DD), those inspections only"),
+    )
+    p.add_argument(
+        "--until",
+        type=_iso_date,
+        help=_("campaign: items inspected until this day (YYYY-MM-DD), those inspections only"),
+    )
+    p.add_argument(
+        "--all-retired",
+        action="store_true",
+        help=_("include items retired more than 5 years ago"),
+    )
+    p.set_defaults(handler=_register)
 
     # inspections
     inspections = commands.add_parser("inspections", help=_("periodic inspections"))

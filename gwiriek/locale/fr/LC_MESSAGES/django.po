@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 16:01+0100\n"
+"POT-Creation-Date: 2026-11-27 13:52+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -277,6 +277,13 @@ msgstr "E-mail"
 msgid "Active"
 msgstr "Actif"
 
+msgid "a PDF is not printed on a terminal: use --output FILE."
+msgstr "un PDF ne s'affiche pas dans un terminal : utilisez --output FICHIER."
+
+#, python-format
+msgid "Register written to %(path)s (%(count)d items)."
+msgstr "Registre écrit dans %(path)s (%(count)d article(s))."
+
 #, python-format
 msgid "%(count)d inspection(s)."
 msgstr "%(count)d vérification(s)."
@@ -472,6 +479,47 @@ msgstr "toutes les familles dans le périmètre"
 
 msgid "export the list of qualified persons as CSV (R4323-100)"
 msgstr "exporter la liste des personnes qualifiées en CSV (R4323-100)"
+
+msgid "safety register: life records as PDF or CSV (R4323-101)"
+msgstr "registre de sécurité : fiches de vie en PDF ou CSV (R4323-101)"
+
+msgid ""
+"Safety register of PPE against falls from height: identification, dates, "
+"indicative end of life, assignments and periodic inspections of every item. "
+"Retired items are kept 5 years after their retirement."
+msgstr ""
+"Registre de sécurité des EPI contre les chutes de hauteur : identification, "
+"dates, fin de vie indicative, affectations et vérifications périodiques de "
+"chaque article. Les articles rebutés sont conservés 5 ans après leur mise au "
+"rebut."
+
+msgid "output format (default: csv)"
+msgstr "format de sortie (par défaut : csv)"
+
+msgid "write to this file instead of stdout"
+msgstr "écrire dans ce fichier plutôt que sur la sortie standard"
+
+msgid "only this item: id, internal label or serial number (repeatable)"
+msgstr ""
+"seulement cet article : id, marquage interne ou n° de série (répétable)"
+
+msgid "only this family"
+msgstr "seulement cette famille"
+
+msgid ""
+"campaign: items inspected from this day (YYYY-MM-DD), those inspections only"
+msgstr ""
+"campagne : articles vérifiés à partir de ce jour (AAAA-MM-JJ), ces "
+"vérifications seulement"
+
+msgid ""
+"campaign: items inspected until this day (YYYY-MM-DD), those inspections only"
+msgstr ""
+"campagne : articles vérifiés jusqu'à ce jour (AAAA-MM-JJ), ces vérifications "
+"seulement"
+
+msgid "include items retired more than 5 years ago"
+msgstr "inclure les articles rebutés depuis plus de 5 ans"
 
 msgid "periodic inspections"
 msgstr "vérifications périodiques"
@@ -718,6 +766,18 @@ msgstr "Corde"
 
 msgid "Record"
 msgstr "Enregistrement"
+
+msgid "life record"
+msgstr "fiche de vie"
+
+msgid "Download the life record (PDF)"
+msgstr "Télécharger la fiche de vie (PDF)"
+
+msgid "Export the safety register (PDF)"
+msgstr "Exporter le registre de sécurité (PDF)"
+
+msgid "Export the safety register (CSV)"
+msgstr "Exporter le registre de sécurité (CSV)"
 
 msgid "(at most)"
 msgstr "(au plus tard)"
@@ -1556,6 +1616,172 @@ msgid "No recipient: set GWIRIEK_ALERT_RECIPIENTS (comma-separated addresses)."
 msgstr ""
 "Aucun destinataire : renseignez GWIRIEK_ALERT_RECIPIENTS (adresses séparées "
 "par des virgules)."
+
+msgid "The period ends before it starts."
+msgstr "La période se termine avant de commencer."
+
+msgid "No limit stated by the manufacturer"
+msgstr "Pas de limite indiquée par le fabricant"
+
+msgid "Starts when put into service"
+msgstr "Démarre à la mise en service"
+
+msgid "To determine from the instructions"
+msgstr "À déterminer selon la notice"
+
+#, python-format
+msgid "type %(type)s"
+msgstr "type %(type)s"
+
+#, python-format
+msgid "Attached: %(file)s"
+msgstr "Joint : %(file)s"
+
+#, python-format
+msgid "received on %(date)s"
+msgstr "reçu le %(date)s"
+
+#, python-format
+msgid "archived at %(place)s"
+msgstr "archivé : %(place)s"
+
+#, python-format
+msgid "S/N %(number)s"
+msgstr "N° de série %(number)s"
+
+#, python-format
+msgid "Lot %(number)s"
+msgstr "Lot %(number)s"
+
+msgid "Company"
+msgstr "Entreprise"
+
+msgid "Item ID"
+msgstr "ID article"
+
+msgid "Manufacturer contact"
+msgstr "Coordonnées du fabricant"
+
+msgid "End of life (indicative, to confirm against the instructions)"
+msgstr "Fin de vie (indicative, à confirmer selon la notice)"
+
+msgid "Retirement reason"
+msgstr "Motif de mise au rebut"
+
+msgid "Inspector authorization"
+msgstr "Habilitation du vérificateur"
+
+msgid "Points not compliant"
+msgstr "Points non conformes"
+
+msgid "Observations"
+msgstr "Observations"
+
+msgid "Next inspection due"
+msgstr "Prochaine vérification"
+
+msgid "Recorded at"
+msgstr "Enregistré le"
+
+msgid "Safety register: PPE against falls from height"
+msgstr "Registre de sécurité : EPI contre les chutes de hauteur"
+
+msgid "Company not configured (GWIRIEK_COMPANY_NAME)"
+msgstr "Entreprise non configurée (GWIRIEK_COMPANY_NAME)"
+
+#, python-format
+msgid "Inspections from %(start)s to %(end)s"
+msgstr "Vérifications du %(start)s au %(end)s"
+
+msgid "Complete life records"
+msgstr "Fiches de vie complètes"
+
+msgid "All retired items"
+msgstr "Tous les articles rebutés"
+
+#, python-format
+msgid "Retired items kept %(years)d years after retirement"
+msgstr "Articles rebutés conservés %(years)d ans après la mise au rebut"
+
+msgid "Generated on"
+msgstr "Édité le"
+
+msgid "Situation as of"
+msgstr "Situation au"
+
+msgid "Retired items"
+msgstr "Articles rebutés"
+
+msgid "Items"
+msgstr "Articles"
+
+msgid ""
+"Register kept under articles R4323-99 to R4323-103 of the French labour code "
+"and the arrêté of 19 March 1993: PPE against falls from height are inspected "
+"at least every 12 months by a qualified person and disposed of in due time. "
+"Life records are kept 5 years after disposal (D4711-3)."
+msgstr ""
+"Registre tenu en application des articles R4323-99 à R4323-103 du Code du "
+"travail et de l'arrêté du 19 mars 1993 : les EPI contre les chutes de "
+"hauteur sont vérifiés au moins tous les 12 mois par une personne qualifiée "
+"et mis au rebut en temps utile. Les fiches de vie sont conservées 5 ans "
+"après la mise au rebut (D4711-3)."
+
+#, python-format
+msgid "End-of-life dates: %(disclaimer)s"
+msgstr "Dates de fin de vie : %(disclaimer)s"
+
+msgid "Contents"
+msgstr "Sommaire"
+
+msgid "Label"
+msgstr "Marquage"
+
+msgid "Life record"
+msgstr "Fiche de vie"
+
+msgid "End of life (indicative)"
+msgstr "Fin de vie (indicative)"
+
+#, python-format
+msgid "Notes: %(notes)s"
+msgstr "Notes : %(notes)s"
+
+msgid "Periodic inspections"
+msgstr "Vérifications périodiques"
+
+msgid "Next due"
+msgstr "Prochaine"
+
+#, python-format
+msgid "Not compliant: %(points)s"
+msgstr "Non conforme : %(points)s"
+
+msgid "No inspection recorded."
+msgstr "Aucune vérification enregistrée."
+
+msgid "current"
+msgstr "en cours"
+
+msgid "No assignment recorded."
+msgstr "Aucune affectation enregistrée."
+
+msgid "Previous status"
+msgstr "Statut précédent"
+
+msgid "New status"
+msgstr "Nouveau statut"
+
+#, python-format
+msgid "Safety register generated on %(date)s"
+msgstr "Registre de sécurité édité le %(date)s"
+
+#, python-format
+msgid "Page %(page)d"
+msgstr "Page %(page)d"
+
+msgid "Safety register"
+msgstr "Registre de sécurité"
 
 msgid "French"
 msgstr "Français"
