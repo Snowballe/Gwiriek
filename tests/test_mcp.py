@@ -16,6 +16,7 @@ from gwiriek.equipment.models import (
     CheckResult,
     Family,
     InspectionDecision,
+    Item,
     ItemStatus,
 )
 from gwiriek.mcp_server import build_server
@@ -36,6 +37,7 @@ EXPECTED_TOOLS = {
     "change_item_status",
     "assign_item",
     "get_safety_register",
+    "import_items_csv",
 }
 
 # Tools run in worker threads: data must be committed to be visible there, and the ORM
@@ -239,6 +241,21 @@ async def test_change_status_and_assign(client, harness_model, make_item, person
     )
     assert issued.is_error
     assert "[not_allowed]" in issued.content[0].text
+
+
+async def test_import_tool_is_a_dry_run_by_default(client, harness_model):
+    csv_text = "manufacturer;model;serial_number\nPetzl;AVAO BOD FAST;M-1\n"
+    result = await client.call_tool("import_items_csv", {"csv_text": csv_text})
+    assert not result.is_error
+    report = result.structured_content
+    assert report["dry_run"] is True
+    assert report["applied"] is False
+    assert await sync_to_async(Item.objects.count)() == 0
+
+    result = await client.call_tool("import_items_csv", {"csv_text": csv_text, "dry_run": False})
+    assert result.structured_content["applied"] is True
+    item = await sync_to_async(Item.objects.get)(serial_number="M-1")
+    assert await sync_to_async(lambda: next(c.actor for c in item.status_changes.all()))() == "mcp"
 
 
 async def test_safety_register_tool(client, harness_model, make_item, months_ago):

@@ -694,6 +694,62 @@ def _inspectors_export(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _print_import(report: Any) -> None:
+    from django.utils.translation import gettext as _
+
+    for issue in report.errors:
+        column = f" [{issue.column}]" if issue.column else ""
+        print(
+            _("line %(line)d%(column)s: %(message)s")
+            % {"line": issue.line, "column": column, "message": issue.message}
+        )
+    if report.ignored_columns:
+        print(_("Ignored columns: %(names)s") % {"names": ", ".join(report.ignored_columns)})
+    for label, names in (
+        (_("Manufacturers added"), report.created_manufacturers),
+        (_("Product models added, lifespan data to complete"), report.created_product_models),
+        (_("People added"), report.created_people),
+    ):
+        if names:
+            print(f"{label}: {', '.join(names)}")
+    counts = {"created": len(report.created), "skipped": len(report.skipped), "rows": report.rows}
+    if report.applied:
+        print(
+            _("%(created)d item(s) imported, %(skipped)d skipped, out of %(rows)d row(s).") % counts
+        )
+    elif report.errors:
+        print(_("Nothing imported: %(count)d error(s) to fix.") % {"count": len(report.errors)})
+    else:
+        print(_("Dry run: %(created)d item(s) would be imported, %(skipped)d skipped.") % counts)
+
+
+def _import(args: argparse.Namespace) -> int:
+    from django.utils.translation import gettext as _
+
+    from gwiriek.equipment.services import importer
+
+    if args.template:
+        sys.stdout.write(importer.import_template())
+        return EXIT_OK
+    if not args.file:
+        print("gwiriek: " + _("give a CSV file, or --template."), file=sys.stderr)
+        return EXIT_USAGE
+    if args.file == "-":
+        content = sys.stdin.buffer.read()
+    else:
+        with open(args.file, "rb") as fh:
+            content = fh.read()
+    report = importer.import_items_csv(
+        content,
+        actor=args.actor,
+        dry_run=args.dry_run,
+        create_catalog=not args.no_create_catalog,
+        skip_existing=args.skip_existing,
+    )
+    _emit(args, report, _print_import)
+    return EXIT_ERROR if report.errors else EXIT_OK
+
+
 def _export(args: argparse.Namespace) -> int:
     from django.utils.translation import gettext as _
 
@@ -992,6 +1048,33 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--all", action="store_true", help=_("include inactive inspectors"))
     p.set_defaults(handler=_inspectors_export)
+
+    # import
+    p = commands.add_parser(
+        "import",
+        parents=[common, writer],
+        help=_("import items from a CSV file (all or nothing)"),
+        description=_(
+            "Import items from a CSV file, one row per item. Columns are named in English "
+            "(see --template) or with common French headers; the separator and the "
+            "encoding (UTF-8 or Windows-1252) are detected. If any row is refused, nothing "
+            "is saved."
+        ),
+    )
+    p.add_argument("file", nargs="?", help=_("CSV file, or - for stdin"))
+    p.add_argument("--template", action="store_true", help=_("print the CSV header to fill in"))
+    p.add_argument("--dry-run", action="store_true", help=_("check the file, save nothing"))
+    p.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help=_("skip rows matching an existing item instead of refusing them"),
+    )
+    p.add_argument(
+        "--no-create-catalog",
+        action="store_true",
+        help=_("refuse unknown manufacturers and models instead of adding them"),
+    )
+    p.set_defaults(handler=_import)
 
     # export
     p = commands.add_parser(

@@ -36,7 +36,8 @@ uv run django-admin compilemessages --settings=gwiriek.settings
 Service modules: `end_of_life` and `periodicity` (pure computation), `items`,
 `assignments`, `catalog`, `people`, `inspectors`, `inspections`, `due`, `notifications`,
 `register` (safety register and its CSV) and `register_pdf` (its PDF), `export` (full
-export, JSON and ZIP), `views` (dataclasses returned to callers), `errors`.
+export, JSON and ZIP), `importer` (CSV import of items), `views` (dataclasses returned to
+callers), `errors`.
 
 ## Rules
 

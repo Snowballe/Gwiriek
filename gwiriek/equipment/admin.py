@@ -10,10 +10,12 @@ from typing import Any, ClassVar
 
 from django import forms
 from django.contrib import admin
+from django.contrib import messages as admin_messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
+from django.template.response import TemplateResponse
 from django.urls import URLPattern, path, reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext
@@ -22,6 +24,7 @@ from django.utils.translation import gettext_lazy as _
 from gwiriek.equipment import models
 from gwiriek.equipment.services import assignments as assignment_services
 from gwiriek.equipment.services import export as export_services
+from gwiriek.equipment.services import importer as import_services
 from gwiriek.equipment.services import inspections as inspection_services
 from gwiriek.equipment.services import inspectors as inspector_services
 from gwiriek.equipment.services import items as item_services
@@ -275,6 +278,18 @@ class AttachmentInline(admin.TabularInline):  # type: ignore[type-arg]
     readonly_fields = ("uploaded_at",)
 
 
+class ImportForm(forms.Form):
+    """Upload of a CSV file of items."""
+
+    file = forms.FileField(label=_("CSV file"))
+    dry_run = forms.BooleanField(
+        label=_("Dry run: check the file, save nothing"), required=False, initial=True
+    )
+    skip_existing = forms.BooleanField(
+        label=_("Skip rows matching an existing item"), required=False
+    )
+
+
 class ItemForm(forms.ModelForm[models.Item]):
     """Item form: adds the reason for a status change and an assignment step."""
 
@@ -436,12 +451,62 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
         """Add the life record PDF of one item."""
         own = [
             path(
+                "import/",
+                self.admin_site.admin_view(self.import_csv),
+                name="equipment_item_import",
+            ),
+            path(
+                "import/template.csv",
+                self.admin_site.admin_view(self.import_template),
+                name="equipment_item_import_template",
+            ),
+            path(
                 "<int:item_id>/life-record.pdf",
                 self.admin_site.admin_view(self.life_record_pdf),
                 name="equipment_item_life_record",
-            )
+            ),
         ]
         return own + super().get_urls()
+
+    def import_csv(self, request: HttpRequest) -> HttpResponse:
+        """Import items from an uploaded CSV file through the import service."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        form = ImportForm(request.POST or None, request.FILES or None)
+        report = None
+        if request.method == "POST" and form.is_valid():
+            try:
+                report = import_services.import_items_csv(
+                    form.cleaned_data["file"].read(),
+                    actor=actor_for(request),
+                    dry_run=form.cleaned_data["dry_run"],
+                    skip_existing=form.cleaned_data["skip_existing"],
+                )
+            except ServiceError as exc:
+                form.add_error("file", exc.message)
+            else:
+                if report.applied:
+                    admin_messages.success(
+                        request,
+                        gettext("%(count)d item(s) imported.") % {"count": len(report.created)},
+                    )
+        context = {
+            **self.admin_site.each_context(request),
+            "title": gettext("Import items (CSV)"),
+            "opts": self.model._meta,
+            "form": form,
+            "report": report,
+            "columns": list(import_services.COLUMNS),
+        }
+        return TemplateResponse(request, "admin/equipment/item/import.html", context)
+
+    def import_template(self, request: HttpRequest) -> HttpResponse:
+        """Download the CSV header to fill in."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        return _download(
+            import_services.import_template(), "text/csv; charset=utf-8", "modele-import.csv"
+        )
 
     def life_record_pdf(self, request: HttpRequest, item_id: int) -> HttpResponse:
         """Download one item's life record as PDF."""

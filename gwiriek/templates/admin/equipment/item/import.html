@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; {{ title }}
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+<p>{% blocktranslate %}One row per item. Start from the template, or keep your own headers: common French headers (fabricant, modèle, n° de série…) are recognised. The separator and the encoding are detected. If any row is refused, nothing is saved.{% endblocktranslate %}
+<a href="{% url 'admin:equipment_item_import_template' %}">{% translate "Download the template (CSV)" %}</a></p>
+<p>{% translate "Columns:" %} <code>{{ columns|join:", " }}</code></p>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <div class="submit-row"><input type="submit" class="default" value="{% translate 'Import' %}"></div>
+</form>
+
+{% if report %}
+<h2>{% if report.applied %}{% translate "Imported" %}{% elif report.errors %}{% translate "Nothing imported" %}{% else %}{% translate "Dry run: nothing saved" %}{% endif %}</h2>
+<ul>
+  <li>{% blocktranslate with rows=report.rows created=report.created|length skipped=report.skipped|length %}{{ rows }} row(s): {{ created }} to create, {{ skipped }} existing skipped.{% endblocktranslate %}</li>
+  {% if report.ignored_columns %}<li>{% translate "Ignored columns:" %} {{ report.ignored_columns|join:", " }}</li>{% endif %}
+  {% if report.created_manufacturers %}<li>{% translate "Manufacturers added:" %} {{ report.created_manufacturers|join:", " }}</li>{% endif %}
+  {% if report.created_product_models %}<li>{% translate "Product models added, lifespan data to complete:" %} {{ report.created_product_models|join:", " }}</li>{% endif %}
+  {% if report.created_people %}<li>{% translate "People added:" %} {{ report.created_people|join:", " }}</li>{% endif %}
+</ul>
+{% if report.errors %}
+<table>
+  <thead><tr><th>{% translate "Line" %}</th><th>{% translate "Column" %}</th><th>{% translate "Error" %}</th></tr></thead>
+  <tbody>{% for issue in report.errors %}<tr><td>{{ issue.line }}</td><td>{{ issue.column }}</td><td>{{ issue.message }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endif %}
+</div>
+{% endblock %}

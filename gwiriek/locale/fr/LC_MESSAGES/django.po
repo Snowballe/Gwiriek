@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:52+0100\n"
+"POT-Creation-Date: 2026-11-27 19:03+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -277,6 +277,43 @@ msgstr "E-mail"
 msgid "Active"
 msgstr "Actif"
 
+#, python-format
+msgid "line %(line)d%(column)s: %(message)s"
+msgstr "ligne %(line)d%(column)s : %(message)s"
+
+#, python-format
+msgid "Ignored columns: %(names)s"
+msgstr "Colonnes ignorées : %(names)s"
+
+msgid "Manufacturers added"
+msgstr "Fabricants ajoutés"
+
+msgid "Product models added, lifespan data to complete"
+msgstr "Modèles ajoutés, durées de vie à compléter"
+
+msgid "People added"
+msgstr "Personnes ajoutées"
+
+#, python-format
+msgid ""
+"%(created)d item(s) imported, %(skipped)d skipped, out of %(rows)d row(s)."
+msgstr ""
+"%(created)d article(s) importé(s), %(skipped)d ignoré(s), sur %(rows)d "
+"ligne(s)."
+
+#, python-format
+msgid "Nothing imported: %(count)d error(s) to fix."
+msgstr "Rien n'a été importé : %(count)d erreur(s) à corriger."
+
+#, python-format
+msgid "Dry run: %(created)d item(s) would be imported, %(skipped)d skipped."
+msgstr ""
+"Essai à blanc : %(created)d article(s) seraient importés, %(skipped)d "
+"ignoré(s)."
+
+msgid "give a CSV file, or --template."
+msgstr "indiquez un fichier CSV, ou --template."
+
 msgid "a ZIP archive is not printed on a terminal: use --output FILE."
 msgstr ""
 "une archive ZIP ne s'affiche pas dans un terminal : utilisez --output "
@@ -493,6 +530,35 @@ msgstr "toutes les familles dans le périmètre"
 
 msgid "export the list of qualified persons as CSV (R4323-100)"
 msgstr "exporter la liste des personnes qualifiées en CSV (R4323-100)"
+
+msgid "import items from a CSV file (all or nothing)"
+msgstr "importer des articles depuis un fichier CSV (tout ou rien)"
+
+msgid ""
+"Import items from a CSV file, one row per item. Columns are named in English "
+"(see --template) or with common French headers; the separator and the "
+"encoding (UTF-8 or Windows-1252) are detected. If any row is refused, "
+"nothing is saved."
+msgstr ""
+"Importer des articles depuis un fichier CSV, une ligne par article. Les "
+"colonnes sont nommées en anglais (voir --template) ou avec des en-têtes "
+"français courants ; le séparateur et l'encodage (UTF-8 ou Windows-1252) sont "
+"détectés. Si une ligne est refusée, rien n'est enregistré."
+
+msgid "CSV file, or - for stdin"
+msgstr "fichier CSV, ou - pour l'entrée standard"
+
+msgid "print the CSV header to fill in"
+msgstr "afficher l'en-tête CSV à remplir"
+
+msgid "check the file, save nothing"
+msgstr "vérifier le fichier sans rien enregistrer"
+
+msgid "skip rows matching an existing item instead of refusing them"
+msgstr "ignorer les lignes d'articles déjà présents au lieu de les refuser"
+
+msgid "refuse unknown manufacturers and models instead of adding them"
+msgstr "refuser les fabricants et modèles inconnus au lieu de les ajouter"
 
 msgid "export every record as JSON, or a ZIP archive with the files"
 msgstr ""
@@ -760,6 +826,15 @@ msgstr "Dans l'année"
 msgid "Undetermined"
 msgstr "Indéterminée"
 
+msgid "CSV file"
+msgstr "Fichier CSV"
+
+msgid "Dry run: check the file, save nothing"
+msgstr "Essai à blanc : vérifier le fichier sans rien enregistrer"
+
+msgid "Skip rows matching an existing item"
+msgstr "Ignorer les articles déjà présents"
+
 msgid "reason for the status change"
 msgstr "motif du changement de statut"
 
@@ -797,6 +872,13 @@ msgstr "Corde"
 
 msgid "Record"
 msgstr "Enregistrement"
+
+#, python-format
+msgid "%(count)d item(s) imported."
+msgstr "%(count)d article(s) importé(s)."
+
+msgid "Import items (CSV)"
+msgstr "Importer des articles (CSV)"
 
 msgid "life record"
 msgstr "fiche de vie"
@@ -1380,6 +1462,74 @@ msgid "Indicative: to be confirmed against the manufacturer's instructions."
 msgstr "À titre indicatif : à confirmer selon la notice du fabricant."
 
 #, python-format
+msgid "%(value)s is not a date (YYYY-MM-DD, DD/MM/YYYY or MM/YYYY)."
+msgstr "%(value)s n'est pas une date (AAAA-MM-JJ, JJ/MM/AAAA ou MM/AAAA)."
+
+#, python-format
+msgid "%(value)s is not a number."
+msgstr "%(value)s n'est pas un nombre."
+
+#, python-format
+msgid "Unknown family %(value)s."
+msgstr "Famille inconnue : %(value)s."
+
+#, python-format
+msgid "Unknown status: %(value)s."
+msgstr "Statut inconnu : %(value)s."
+
+#, python-format
+msgid "The rope type must be A or B, not %(value)s."
+msgstr "Le type de corde est A ou B, pas %(value)s."
+
+msgid "This column is required."
+msgstr "Cette colonne est obligatoire."
+
+msgid "Give a person or a site, not both."
+msgstr "Indiquez une personne ou un chantier, pas les deux."
+
+msgid "A retirement date needs the status retired."
+msgstr "Une date de rebut demande le statut rebuté."
+
+#, python-format
+msgid "Unknown manufacturer %(name)s."
+msgstr "Fabricant inconnu : %(name)s."
+
+#, python-format
+msgid "The model %(model)s is in the family %(family)s."
+msgstr "Le modèle %(model)s est dans la famille %(family)s."
+
+#, python-format
+msgid "Unknown product model %(name)s."
+msgstr "Modèle inconnu : %(name)s."
+
+#, python-format
+msgid "The family is required to add the model %(name)s."
+msgstr "La famille est nécessaire pour ajouter le modèle %(name)s."
+
+#, python-format
+msgid "Give the first and last name of %(name)s."
+msgstr "Indiquez le prénom et le nom de %(name)s."
+
+#, python-format
+msgid "This item already exists (id %(id)s)."
+msgstr "Cet article existe déjà (id %(id)s)."
+
+msgid "Retired before the import"
+msgstr "Rebuté avant l'import"
+
+msgid "The file is empty."
+msgstr "Le fichier est vide."
+
+#, python-format
+msgid "The column %(name)s is given twice."
+msgstr "La colonne %(name)s apparaît deux fois."
+
+msgid ""
+"No recognised column; start from the template (gwiriek import --template)."
+msgstr ""
+"Aucune colonne reconnue ; partez du modèle (gwiriek import --template)."
+
+#, python-format
 msgid "Unknown result %(result)s for %(point)s."
 msgstr "Résultat %(result)s inconnu pour %(point)s."
 
@@ -1831,3 +1981,65 @@ msgstr "Langue"
 
 msgid "Export all data"
 msgstr "Exporter toutes les données"
+
+msgid "Import CSV"
+msgstr "Importer un CSV"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid ""
+"One row per item. Start from the template, or keep your own headers: common "
+"French headers (fabricant, modèle, n° de série…) are recognised. The "
+"separator and the encoding are detected. If any row is refused, nothing is "
+"saved."
+msgstr ""
+"Une ligne par article. Partez du modèle, ou gardez vos en-têtes : les en-"
+"têtes français courants (fabricant, modèle, n° de série…) sont reconnus. Le "
+"séparateur et l'encodage sont détectés. Si une ligne est refusée, rien n'est "
+"enregistré."
+
+msgid "Download the template (CSV)"
+msgstr "Télécharger le modèle (CSV)"
+
+msgid "Columns:"
+msgstr "Colonnes :"
+
+msgid "Import"
+msgstr "Importer"
+
+msgid "Imported"
+msgstr "Importé"
+
+msgid "Nothing imported"
+msgstr "Rien n'a été importé"
+
+msgid "Dry run: nothing saved"
+msgstr "Essai à blanc : rien n'a été enregistré"
+
+#, python-format
+msgid "%(rows)s row(s): %(created)s to create, %(skipped)s existing skipped."
+msgstr ""
+"%(rows)s ligne(s) : %(created)s à créer, %(skipped)s déjà présent(s) "
+"ignoré(s)."
+
+msgid "Ignored columns:"
+msgstr "Colonnes ignorées :"
+
+msgid "Manufacturers added:"
+msgstr "Fabricants ajoutés :"
+
+msgid "Product models added, lifespan data to complete:"
+msgstr "Modèles ajoutés, durées de vie à compléter :"
+
+msgid "People added:"
+msgstr "Personnes ajoutées :"
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Column"
+msgstr "Colonne"
+
+msgid "Error"
+msgstr "Erreur"

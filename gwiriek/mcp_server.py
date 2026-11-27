@@ -22,6 +22,7 @@ from gwiriek.equipment.services import (
     assignments,
     catalog,
     due,
+    importer,
     inspections,
     inspectors,
     items,
@@ -32,6 +33,7 @@ from gwiriek.equipment.services.errors import ServiceError
 from gwiriek.equipment.services.views import (
     AssignmentView,
     DueReport,
+    ImportReport,
     InspectionView,
     InspectorView,
     ItemDetail,
@@ -61,6 +63,8 @@ assignments and computed end of life.
   model needs a result (ok, nok, na); a "nok" point only allows quarantine or retire.
   Recorded inspections cannot be modified: correct one by recording a new inspection.
 - Write tools record the actor "mcp" in the audit log.
+- import_items_csv imports items from CSV text (dry run by default, all or nothing):
+  convert a user's spreadsheet to its columns, show the dry-run report, then import.
 - get_safety_register returns the safety register (life records and inspections); retired
   items are kept 5 years after retirement.
 - This server cannot delete anything.
@@ -285,6 +289,35 @@ def build_server() -> MCPServer:
         whichever is earlier; without either it is overdue.
         """
         return due.due_items(within_days=within_days, inspections_only=True)
+
+    @server.tool(title="Import items from CSV", annotations=CREATES)
+    @service_tool
+    def import_items_csv(
+        csv_text: Annotated[
+            str,
+            Field(
+                description="CSV text, header row first. Columns: manufacturer, model, "
+                "family, serial_number, lot_number, label, manufactured_on, purchased_on, "
+                "in_service_on, status, retired_on, reason, rope_diameter_mm, rope_length_m, "
+                "rope_type, rope_terminations, person, site, notes."
+            ),
+        ],
+        dry_run: Annotated[
+            bool, Field(description="Check only, save nothing. Run a dry run first.")
+        ] = True,
+        skip_existing: Annotated[
+            bool, Field(description="Skip rows matching an existing item.")
+        ] = False,
+    ) -> ImportReport:
+        """Import items from CSV text, all or nothing; dry run by default.
+
+        Unknown manufacturers, models (family required) and people are added and listed in
+        the report. If any row is refused, nothing is saved and ``errors`` gives each line
+        and column. Show the user the dry-run report before importing for real.
+        """
+        return importer.import_items_csv(
+            csv_text, actor=MCP_ACTOR, dry_run=dry_run, skip_existing=skip_existing
+        )
 
     @server.tool(title="Get the safety register", annotations=READ_ONLY)
     @service_tool

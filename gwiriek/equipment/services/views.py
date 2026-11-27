@@ -385,6 +385,50 @@ class DataExport:
     disclaimer: str
 
 
+@dataclass(frozen=True)
+class ImportedRow:
+    """A CSV row turned into an item (``item_id`` is null when nothing was saved)."""
+
+    line: int
+    item_id: int | None
+    label: str
+    serial_number: str
+    lot_number: str
+
+
+@dataclass(frozen=True)
+class ImportIssue:
+    """Why a CSV row was refused; ``column`` is empty when the whole row is concerned."""
+
+    line: int
+    column: str
+    message: str
+
+
+@dataclass(frozen=True)
+class ImportReport:
+    """Outcome of a CSV import of items.
+
+    The import is all or nothing: ``applied`` is true only when no row has an error and it
+    was not a dry run. ``created`` lists the rows that were (or would be) created,
+    ``skipped`` the rows matching an existing item. ``created_product_models`` have no
+    lifespan data yet: complete them in the catalogue.
+    """
+
+    applied: bool
+    dry_run: bool
+    encoding: str
+    delimiter: str
+    rows: int
+    created: list[ImportedRow]
+    skipped: list[ImportedRow]
+    errors: list[ImportIssue]
+    ignored_columns: list[str]
+    created_manufacturers: list[str]
+    created_product_models: list[str]
+    created_people: list[str]
+
+
 # --- Builders -------------------------------------------------------------------------------
 
 

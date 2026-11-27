@@ -22,6 +22,7 @@ et registre de sécurité.
 - [Fin de vie calculée](#fin-de-vie-calculée)
 - [Vérifications périodiques](#vérifications-périodiques)
 - [Registre de sécurité](#registre-de-sécurité)
+- [Import CSV](#import-csv)
 - [Export complet](#export-complet)
 - [Alertes par e-mail](#alertes-par-e-mail)
 - [Développement](#développement)
@@ -50,6 +51,8 @@ et registre de sécurité.
 - **Registre de sécurité** : fiches de vie en PDF (une page de garde, une fiche par article) ou
   en CSV (une ligne par vérification), complètes ou par campagne de vérification, avec les
   champs du guide Copalme ; articles rebutés conservés 5 ans.
+- **Import CSV** : reprise d'un parc existant depuis un tableur (CSV libre, en-têtes français
+  reconnus), tout ou rien, avec essai à blanc.
 - **Export complet** : toutes les données en JSON, ou une archive ZIP avec les fichiers joints,
   pour partir avec ses données ou garder une sauvegarde.
 - **Alertes par e-mail** : récapitulatif des échéances, à planifier avec cron ou systemd.
@@ -118,6 +121,8 @@ uv run gwiriek inspections add DEMO-R02 --inspector 2 --decision quarantine --co
 uv run gwiriek inspections list --item DEMO-H02 --since 2026-01-01
 uv run gwiriek register --format pdf -o registre.pdf
 uv run gwiriek register --since 2026-01-01 --until 2026-03-31 > campagne-t1.csv
+uv run gwiriek import --template > parc.csv
+uv run gwiriek import parc.csv --dry-run
 uv run gwiriek export --archive -o gwiriek-export.zip
 uv run gwiriek notify --within 30
 uv run gwiriek catalog models --family rope
@@ -139,6 +144,7 @@ uv run gwiriek people list
 | `inspections add` | enregistrer une vérification (`--point POINT=ok\|nok\|na`, par texte ou numéro) |
 | `inspections list`, `show` | historique des vérifications, filtrable par article, date, vérificateur |
 | `register` | registre de sécurité en CSV (défaut) ou PDF (`--format pdf -o FICHIER`), JSON avec `--json` |
+| `import` | importer des articles depuis un CSV (`--dry-run`, `--skip-existing`, `--template`) |
 | `export` | export complet en JSON, ou en ZIP avec les fichiers (`--archive -o FICHIER`) |
 | `notify` | envoyer le récapitulatif des échéances par e-mail |
 | `catalog manufacturers`, `models`, `show` | lire le catalogue |
@@ -174,6 +180,7 @@ construit avec le SDK Python officiel.
 | `list_inspections_due` | vérifications en retard ou à échéance |
 | `list_inspectors` | vérificateurs, habilitation et périmètre |
 | `get_inspection_history` | vérifications d'un article |
+| `import_items_csv` | importer des articles depuis un texte CSV, essai à blanc par défaut |
 | `get_safety_register` | registre de sécurité (JSON) : fiches de vie et vérifications |
 | `list_manufacturers` | fabricants |
 | `search_product_models` | rechercher dans le catalogue |
@@ -301,6 +308,48 @@ toujours. L'entreprise utilisatrice (champ 12 du guide) vient de `GWIRIEK_COMPAN
 La signature du vérificateur n'est pas encore recueillie : le registre indique son identité et
 son habilitation figées au moment de l'enregistrement, qui a saisi la vérification et quand, et
 où se trouve le rapport. La signature viendra avec la saisie sur le terrain.
+
+## Import CSV
+
+Pour reprendre un parc suivi dans un tableur : une ligne par article, enregistrée en CSV
+(« CSV séparateur point-virgule » dans un tableur en français convient). `gwiriek import
+--template` donne la ligne d'en-tête ; vos propres en-têtes français courants sont aussi
+reconnus, sans tenir compte des majuscules ni des accents.
+
+| Colonne | En-têtes reconnus aussi | Contenu |
+|---|---|---|
+| `manufacturer` | fabricant, marque | **obligatoire** |
+| `model` | modèle, produit | **obligatoire** |
+| `family` | famille, type | obligatoire pour un modèle absent du catalogue : harnais, longe, connecteur, descendeur, bloqueur, antichute, corde, casque, absorbeur, autre |
+| `serial_number`, `lot_number` | n° de série, n° de lot | l'un des deux |
+| `label` | marquage, marquage interne | marquage de l'entreprise |
+| `manufactured_on`, `purchased_on`, `in_service_on` | date de fabrication, date d'achat, date de mise en service | `2024-06-01`, `01/06/2024` ou `06/2024` |
+| `status` | statut | en stock (défaut), en service, à surveiller, quarantaine, rebuté |
+| `retired_on`, `reason` | date de rebut, motif | pour un article rebuté |
+| `rope_diameter_mm`, `rope_length_m`, `rope_type`, `rope_terminations` | diamètre, longueur, type de corde, terminaisons | cordes ; `10,5`, `60 m`, `A` |
+| `person` ou `site` | personne, attributaire, chantier | affectation actuelle (« Prénom Nom ») |
+| `notes` | remarques, observations | texte libre |
+
+Le séparateur (`;`, `,` ou tabulation) et l'encodage (UTF-8 ou Windows-1252) sont détectés ;
+les colonnes inconnues sont ignorées et signalées.
+
+Chaque ligne passe par les mêmes règles que la saisie : un article en service doit avoir une
+date de mise en service, un article qui a dépassé sa fin de vie ne peut pas être en service,
+etc. **L'import est tout ou rien** : si une ligne est refusée, rien n'est enregistré et le
+rapport donne chaque erreur avec sa ligne et sa colonne. `--dry-run` vérifie sans rien
+enregistrer ; `--skip-existing` ignore les articles déjà présents (même modèle et même n° de
+série, ou même marquage).
+
+Les fabricants, modèles et personnes absents sont créés et listés dans le rapport. Les modèles
+créés ainsi n'ont pas de durée de vie : complétez-les dans le catalogue, sinon leur fin de vie
+reste « à déterminer ».
+
+L'historique des vérifications n'est pas importé : un article importé compte comme jamais
+vérifié (échéance à partir de sa date de mise en service ou d'achat). Enregistrez sa dernière
+vérification pour repartir de la bonne date.
+
+Dans l'admin : bouton « Importer un CSV » sur la liste des articles, avec essai à blanc coché
+par défaut.
 
 ## Export complet
 
