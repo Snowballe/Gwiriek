@@ -827,6 +827,41 @@ def _register(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _labels(args: argparse.Namespace) -> int:
+    from django.conf import settings
+    from django.utils.translation import gettext as _
+
+    from gwiriek.equipment.services import labels
+
+    base_url = args.base_url or settings.GWIRIEK_BASE_URL
+    if not base_url:
+        print(
+            "gwiriek: " + _("give the instance address with --base-url or GWIRIEK_BASE_URL."),
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    if not args.output and sys.stdout.isatty():
+        print(
+            "gwiriek: " + _("a PDF is not printed on a terminal: use --output FILE."),
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    selected = labels.label_items(args.item)
+    content = labels.labels_pdf(selected, base_url, skip=args.skip)
+    if args.output:
+        with open(args.output, "wb") as fh:
+            fh.write(content)
+        print(
+            _("Labels written to %(path)s (%(count)d items).")
+            % {"path": args.output, "count": len(selected)},
+            file=sys.stderr,
+        )
+    else:
+        sys.stdout.buffer.write(content)
+        sys.stdout.flush()
+    return EXIT_OK
+
+
 def _inspections_add(args: argparse.Namespace) -> int:
     from gwiriek.equipment.services import inspections
 
@@ -1130,6 +1165,35 @@ def build_parser() -> argparse.ArgumentParser:
         help=_("include items retired more than 5 years ago"),
     )
     p.set_defaults(handler=_register)
+
+    # labels
+    p = commands.add_parser(
+        "labels",
+        aliases=["etiquettes"],
+        help=_("QR labels linking each item to its field page (PDF)"),
+        description=_(
+            "A4 sheets of 3 x 7 labels (70 x 42.4 mm). Each QR code opens the item's field "
+            "page on this instance. Without --item, every item not retired is labelled."
+        ),
+    )
+    p.add_argument("-o", "--output", help=_("write to this file instead of stdout"))
+    p.add_argument(
+        "--item",
+        action="append",
+        metavar="REF",
+        help=_("only this item: id, internal label or serial number (repeatable)"),
+    )
+    p.add_argument(
+        "--base-url",
+        help=_("address of the instance, e.g. https://epi.example.org (GWIRIEK_BASE_URL)"),
+    )
+    p.add_argument(
+        "--skip",
+        type=int,
+        default=0,
+        help=_("labels already used on the first sheet, left blank"),
+    )
+    p.set_defaults(handler=_labels)
 
     # inspections
     inspections = commands.add_parser("inspections", help=_("periodic inspections"))

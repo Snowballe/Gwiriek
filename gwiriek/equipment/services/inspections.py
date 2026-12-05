@@ -16,18 +16,22 @@ Rules applied by :func:`record_inspection`:
   are given (R4323-102);
 * the next inspection is due at the latest after the model's interval (at most 12 months),
   earlier on request, never after the end of life, and not at all after a retirement;
+* a signature, when given, is a PNG image of at most 256 KB; it is stored with the
+  record (Copalme field 10) and cannot be changed afterwards;
 * the decision updates the item's status through ``save_item``, so the audit log records
   it;
 * records cannot be modified: a mistake is corrected by a new inspection, dated the same
   day or later.
 """
 
+import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
 from django.core.files import File
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils.translation import gettext as _
 
@@ -60,6 +64,32 @@ WITHDRAWAL_DECISIONS = frozenset({InspectionDecision.QUARANTINE, InspectionDecis
 Results = Mapping[str, str] | Sequence[tuple[str, str]]
 #: Decisions that need a comment.
 DECISIONS_REQUIRING_COMMENT = WITHDRAWAL_DECISIONS | {InspectionDecision.WATCH}
+#: First bytes of every PNG file.
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+#: Largest accepted signature image; a drawn signature is a few kilobytes.
+MAX_SIGNATURE_BYTES = 256 * 1024
+
+
+def check_signature(data: bytes) -> None:
+    """Check that a signature is a PNG image of reasonable size.
+
+    Args:
+        data: The image bytes.
+
+    Raises:
+        InvalidDataError: If the data is empty, not a PNG image or too large.
+    """
+    if not data.startswith(PNG_SIGNATURE) or len(data) <= len(PNG_SIGNATURE):
+        raise InvalidDataError(
+            _("The signature must be a PNG image."),
+            {"fields": {"signature": [_("Invalid signature image.")]}},
+        )
+    if len(data) > MAX_SIGNATURE_BYTES:
+        raise InvalidDataError(
+            _("The signature image is too large (at most %(size)d KB).")
+            % {"size": MAX_SIGNATURE_BYTES // 1024},
+            {"fields": {"signature": [_("Image too large.")]}},
+        )
 
 
 @dataclass(frozen=True)
@@ -327,6 +357,7 @@ def record_inspection(
     report: File | None = None,  # type: ignore[type-arg]
     report_received_on: date | None = None,
     report_archive_location: str = "",
+    signature: bytes | None = None,
 ) -> InspectionView:
     """Record a periodic inspection and apply its decision to the item's status.
 
@@ -345,6 +376,7 @@ def record_inspection(
         report: Report file.
         report_received_on: Date an external report was received, when not attached.
         report_archive_location: Where an external report is archived, when not attached.
+        signature: PNG image of the inspector's handwritten signature.
 
     Returns:
         The recorded inspection.
@@ -356,6 +388,8 @@ def record_inspection(
     """
     if not actor.strip():
         raise InvalidDataError(_("The actor of a change is required."))
+    if signature is not None:
+        check_signature(signature)
     on = today()
     inspected_on = inspected_on or on
     pk = item_services.resolve_item(ref).pk
@@ -391,6 +425,9 @@ def record_inspection(
     )
     if report is not None:
         inspection.report.save(report.name or "report", report, save=False)
+    if signature is not None:
+        name = f"{inspected_on.isoformat()}-{uuid.uuid4().hex[:8]}.png"
+        inspection.signature.save(name, ContentFile(signature), save=False)
     validated_save(inspection)
 
     if plan.resulting_status != item.status:

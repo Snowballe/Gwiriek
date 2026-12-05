@@ -23,6 +23,7 @@ et registre de sécurité.
 - [Fin de vie calculée](#fin-de-vie-calculée)
 - [Vérifications périodiques](#vérifications-périodiques)
 - [Registre de sécurité](#registre-de-sécurité)
+- [Pages terrain et étiquettes QR](#pages-terrain-et-étiquettes-qr)
 - [Import CSV](#import-csv)
 - [Export complet](#export-complet)
 - [Alertes par e-mail](#alertes-par-e-mail)
@@ -52,6 +53,8 @@ et registre de sécurité.
 - **Registre de sécurité** : fiches de vie en PDF (une page de garde, une fiche par article) ou
   en CSV (une ligne par vérification), complètes ou par campagne de vérification, avec les
   champs du guide Copalme ; articles rebutés conservés 5 ans.
+- **Pages terrain** : étiquettes QR à coller sur les EPI, fiche de l'article et saisie d'une
+  vérification au téléphone (points de contrôle, décision, signature du vérificateur).
 - **Import CSV** : reprise d'un parc existant depuis un tableur (CSV libre, en-têtes français
   reconnus), tout ou rien, avec essai à blanc.
 - **Export complet** : toutes les données en JSON, ou une archive ZIP avec les fichiers joints,
@@ -194,6 +197,7 @@ uv run gwiriek register --since 2026-01-01 --until 2026-03-31 > campagne-t1.csv
 uv run gwiriek import --template > parc.csv
 uv run gwiriek import parc.csv --dry-run
 uv run gwiriek export --archive -o gwiriek-export.zip
+uv run gwiriek labels --base-url https://epi.example.org -o etiquettes.pdf
 uv run gwiriek notify --within 30
 uv run gwiriek catalog models --family rope
 uv run gwiriek catalog add-model --manufacturer Petzl --name "AVAO BOD FAST" \
@@ -215,6 +219,7 @@ uv run gwiriek people list
 | `inspections list`, `show` | historique des vérifications, filtrable par article, date, vérificateur |
 | `register` | registre de sécurité en CSV (défaut) ou PDF (`--format pdf -o FICHIER`), JSON avec `--json` |
 | `import` | importer des articles depuis un CSV (`--dry-run`, `--skip-existing`, `--template`) |
+| `labels` | étiquettes QR des articles en PDF (`--item`, `--skip`, `--base-url`) |
 | `export` | export complet en JSON, ou en ZIP avec les fichiers (`--archive -o FICHIER`) |
 | `notify` | envoyer le récapitulatif des échéances par e-mail |
 | `catalog manufacturers`, `models`, `show` | lire le catalogue |
@@ -375,9 +380,31 @@ Copalme) ; `--all-retired` les garde tous, et un article demandé explicitement 
 toujours. L'entreprise utilisatrice (champ 12 du guide) vient de `GWIRIEK_COMPANY_NAME` et
 `GWIRIEK_COMPANY_DETAILS`.
 
-La signature du vérificateur n'est pas encore recueillie : le registre indique son identité et
-son habilitation figées au moment de l'enregistrement, qui a saisi la vérification et quand, et
-où se trouve le rapport. La signature viendra avec la saisie sur le terrain.
+Pour chaque vérification, le registre indique l'identité et l'habilitation du vérificateur
+figées au moment de l'enregistrement, qui a saisi la vérification et quand, et où se trouve le
+rapport. Une vérification saisie sur les [pages terrain](#pages-terrain-et-étiquettes-qr) porte
+la signature tracée par le vérificateur (champ 10 du guide Copalme) : elle apparaît dans la
+fiche de vie PDF, et la colonne « Signée par le vérificateur » du CSV l'indique. Une
+vérification saisie dans l'admin, la CLI ou par MCP n'est pas signée.
+
+## Pages terrain et étiquettes QR
+
+Les pages terrain, sous `/field/`, sont faites pour le téléphone. Elles demandent un compte de
+l'admin (compte « équipe »).
+
+- **Étiquettes** : action « Imprimer les étiquettes QR (PDF) » sur les articles sélectionnés
+  dans l'admin, ou `gwiriek labels -o etiquettes.pdf` (tous les articles non rebutés, ou
+  `--item` répété). Planches A4 de 3 x 7 étiquettes de 70 x 42,4 mm ; `--skip N` laisse vides
+  les N premières d'une planche entamée. Le QR code contient l'adresse de la fiche terrain de
+  l'article sur l'instance : `GWIRIEK_BASE_URL` (par exemple `https://epi.example.org`) ; sans
+  elle, l'admin prend l'adresse par laquelle on l'atteint et la CLI demande `--base-url`.
+- **Fiche** : scanner l'étiquette avec l'appareil photo ouvre la fiche (statut, prochaine
+  vérification, fin de vie indicative, affectation, dernières vérifications). `/field/` permet
+  aussi de chercher par marquage interne ou n° de série.
+- **Vérification** : points de contrôle du modèle, décision, commentaire, et signature tracée
+  au doigt, obligatoire sur cette page. Les règles sont celles de l'admin et de la CLI. Le
+  vérificateur choisi est retenu pour l'article suivant ; la saisie est inscrite au nom
+  `field:<utilisateur>`.
 
 ## Import CSV
 

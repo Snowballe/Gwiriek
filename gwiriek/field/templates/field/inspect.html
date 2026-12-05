@@ -1,0 +1,57 @@
+{% extends "field/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Inspection" %} · Gwiriek{% endblock %}
+{% block content %}
+<h1>{% translate "Inspection" %}</h1>
+<p class="subtitle">{{ item.label|default:item.serial_number }} · {{ item.manufacturer }} {{ item.product_model }}</p>
+{# novalidate: the choice buttons hide their radio, so the browser's own error bubbles would be invisible; the server reports errors instead. #}
+<form method="post" enctype="multipart/form-data" class="inspection" id="inspection-form" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<div class="message error" role="alert">
+    <p>{% translate "The inspection was not recorded: correct the points marked below." %}</p>
+    {{ form.non_field_errors }}
+  </div>{% endif %}
+
+  {% include "field/_field.html" with field=form.inspector %}
+  {% include "field/_field.html" with field=form.inspected_on %}
+
+  <fieldset>
+    <legend>{% translate "Checklist" %}</legend>
+    {% for field in form.point_fields %}
+    <div class="point">
+      <div class="point-label">{{ field.label }}</div>
+      <div class="choices">{% for radio in field %}<label class="choice choice-{{ radio.data.value }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+      {{ field.errors }}
+    </div>
+    {% empty %}
+    <p class="hint">{% translate "This model has no checklist: describe what was checked in the comment." %}</p>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>{% translate "Decision" %}</legend>
+    <div class="choices column">{% for radio in form.decision %}<label class="choice choice-{{ radio.data.value }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    {{ form.decision.errors }}
+    {% include "field/_field.html" with field=form.comment %}
+  </fieldset>
+
+  <details>
+    <summary>{% translate "More: earlier next inspection, external report" %}</summary>
+    {% include "field/_field.html" with field=form.next_due_on %}
+    {% include "field/_field.html" with field=form.report %}
+    {% include "field/_field.html" with field=form.report_received_on %}
+    {% include "field/_field.html" with field=form.report_archive_location %}
+  </details>
+
+  <fieldset>
+    <legend>{% translate "Inspector signature" %}</legend>
+    <canvas id="signature-pad" class="signature-pad" aria-label="{% translate 'Sign here' %}"></canvas>
+    <button type="button" class="button" id="signature-clear">{% translate "Clear" %}</button>
+    {{ form.signature }}
+    {{ form.signature.errors }}
+  </fieldset>
+
+  <button type="submit" class="button primary">{% translate "Record the inspection" %}</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'field/signature.js' %}" defer></script>{% endblock %}

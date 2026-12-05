@@ -7,6 +7,7 @@ every life record repeat that end-of-life dates are indicative.
 import io
 from typing import Any
 
+from django.core.files.storage import default_storage
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from reportlab.lib import colors
@@ -14,9 +15,11 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     Flowable,
+    Image,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -37,7 +40,7 @@ from gwiriek.equipment.services.register import (
     report_text,
     rope_text,
 )
-from gwiriek.equipment.services.views import RegisterEntry, SafetyRegister
+from gwiriek.equipment.services.views import InspectionView, RegisterEntry, SafetyRegister
 
 MARGIN = 15 * mm
 GRID = colors.HexColor("#b0b0b0")
@@ -80,6 +83,34 @@ class _RegisterPdf:
 
     def cell(self, text: Any, bold: bool = False) -> Paragraph:
         return Paragraph(_esc(text), self.styles["cellb" if bold else "cell"])
+
+    def inspector_cell(self, inspection: InspectionView) -> Flowable:
+        """Inspector's name and authorization, with the drawn signature when there is one."""
+        text = self.cell(inspector_text(inspection))
+        image = self.signature_image(inspection.signature, 0.17 * self.width - 6)
+        if image is None:
+            return text
+        cell = Table([[text], [image]], colWidths=[0.17 * self.width - 6])
+        cell.setStyle(
+            TableStyle(
+                [("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]
+            )
+        )
+        return cell
+
+    def signature_image(self, name: str, max_width: float) -> Image | None:
+        """Signature image scaled to the column, or ``None`` if absent or unreadable."""
+        if not name:
+            return None
+        try:
+            with default_storage.open(name, "rb") as fh:
+                data = io.BytesIO(fh.read())
+            width, height = ImageReader(data).getSize()
+        except (OSError, ValueError):
+            return None
+        data.seek(0)
+        scale = min(max_width / width, 14 * mm / height, 1.0)
+        return Image(data, width=width * scale, height=height * scale, hAlign="LEFT")
 
     def table(self, rows: list[list[Any]], widths: list[float], header: bool = True) -> Table:
         data = [
@@ -275,7 +306,7 @@ class _RegisterPdf:
                 rows.append(
                     [
                         fmt_date(ins.inspected_on),
-                        inspector_text(ins),
+                        self.inspector_cell(ins),
                         InspectionDecision(ins.decision).label,
                         "\n".join(observations),
                         fmt_date(ins.next_due_on) or "-",

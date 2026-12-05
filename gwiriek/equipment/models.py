@@ -552,6 +552,11 @@ def inspection_report_path(instance: "Inspection", filename: str) -> str:
     return f"inspections/{instance.item_id}/{filename}"
 
 
+def inspection_signature_path(instance: "Inspection", filename: str) -> str:
+    """Store inspector signatures next to the reports, under a directory per item."""
+    return f"inspections/{instance.item_id}/signatures/{filename}"
+
+
 class Inspection(models.Model):
     """Immutable periodic inspection record (Copalme fields 8-13, R4323-100 to 102).
 
@@ -597,6 +602,13 @@ class Inspection(models.Model):
         max_length=200,
         blank=True,
         help_text=_("Where an external report is archived, when it is not attached."),
+    )
+    signature = models.FileField(
+        _("inspector signature"),
+        upload_to=inspection_signature_path,
+        blank=True,
+        editable=False,
+        help_text=_("Handwritten signature of the inspector, drawn on the field page (PNG)."),
     )
     resulting_status = models.CharField(
         _("resulting status"), max_length=20, choices=ItemStatus.choices

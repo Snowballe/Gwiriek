@@ -1,0 +1,22 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e5f">
+  <title>{% block title %}Gwiriek{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'field/field.css' %}">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="{% url 'field:home' %}">Gwiriek</a>
+    <a class="bar-link" href="{% url 'admin:index' %}">{% translate "Admin" %}</a>
+  </header>
+  <main>
+    {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
