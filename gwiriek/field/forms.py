@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import uuid
 from typing import Any
 
 from django import forms
@@ -59,6 +60,11 @@ class FieldInspectionForm(forms.Form):
     report_archive_location = forms.CharField(
         label=_("Report archive location"), required=False, max_length=200
     )
+    submission_id = forms.CharField(
+        widget=forms.HiddenInput,
+        required=False,
+        max_length=inspection_services.MAX_CLIENT_REFERENCE,
+    )
     signature = forms.CharField(
         label=_("Inspector signature"),
         widget=forms.HiddenInput,
@@ -69,6 +75,7 @@ class FieldInspectionForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.item = item
         self.fields["inspected_on"].initial = today()
+        self.fields["submission_id"].initial = uuid.uuid4().hex
         inspector_field = self.fields["inspector"]
         assert isinstance(inspector_field, forms.ModelChoiceField)
         inspector_field.queryset = models.Inspector.objects.filter(active=True).select_related(

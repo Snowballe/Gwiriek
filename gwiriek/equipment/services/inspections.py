@@ -21,7 +21,10 @@ Rules applied by :func:`record_inspection`:
 * the decision updates the item's status through ``save_item``, so the audit log records
   it;
 * records cannot be modified: a mistake is corrected by a new inspection, dated the same
-  day or later.
+  day or later;
+* a client reference makes recording idempotent: sending the same inspection again (a
+  phone retrying after a lost connection) returns the first record instead of a copy, as
+  long as it is for the same item.
 """
 
 import uuid
@@ -66,6 +69,8 @@ Results = Mapping[str, str] | Sequence[tuple[str, str]]
 DECISIONS_REQUIRING_COMMENT = WITHDRAWAL_DECISIONS | {InspectionDecision.WATCH}
 #: First bytes of every PNG file.
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+#: Longest client reference, e.g. a UUID.
+MAX_CLIENT_REFERENCE = 64
 #: Largest accepted signature image; a drawn signature is a few kilobytes.
 MAX_SIGNATURE_BYTES = 256 * 1024
 
@@ -358,6 +363,7 @@ def record_inspection(
     report_received_on: date | None = None,
     report_archive_location: str = "",
     signature: bytes | None = None,
+    client_reference: str = "",
 ) -> InspectionView:
     """Record a periodic inspection and apply its decision to the item's status.
 
@@ -377,9 +383,11 @@ def record_inspection(
         report_received_on: Date an external report was received, when not attached.
         report_archive_location: Where an external report is archived, when not attached.
         signature: PNG image of the inspector's handwritten signature.
+        client_reference: Identifier chosen by the entering device; an inspection already
+            recorded with it is returned unchanged.
 
     Returns:
-        The recorded inspection.
+        The recorded inspection, or the one already recorded with ``client_reference``.
 
     Raises:
         NotFoundError: If the item or the inspector does not exist.
@@ -388,12 +396,23 @@ def record_inspection(
     """
     if not actor.strip():
         raise InvalidDataError(_("The actor of a change is required."))
+    client_reference = client_reference.strip()
+    if len(client_reference) > MAX_CLIENT_REFERENCE:
+        raise InvalidDataError(_("The client reference is too long."))
     if signature is not None:
         check_signature(signature)
     on = today()
     inspected_on = inspected_on or on
     pk = item_services.resolve_item(ref).pk
     Item.objects.select_for_update().filter(pk=pk).first()  # serialise records per item
+    if client_reference:
+        existing = _inspections().filter(client_reference=client_reference).first()
+        if existing is not None:
+            if existing.item_id != pk:
+                raise OperationNotAllowedError(
+                    _("This client reference was already used for another item.")
+                )
+            return inspection_view(existing)
     item = item_services.resolve_item(f"id:{pk}")
     inspector = resolve_inspector(inspector_id)
     plan = prepare_inspection(
@@ -422,6 +441,7 @@ def record_inspection(
         report_archive_location=report_archive_location.strip(),
         resulting_status=plan.resulting_status,
         actor=actor,
+        client_reference=client_reference,
     )
     if report is not None:
         inspection.report.save(report.name or "report", report, save=False)
@@ -466,6 +486,22 @@ def get_inspection(inspection_id: int) -> InspectionView:
             _("No inspection with id %(id)s.") % {"id": inspection_id},
         )
     )
+
+
+def find_by_client_reference(client_reference: str) -> InspectionView | None:
+    """Return the inspection recorded with a client reference, if any.
+
+    Args:
+        client_reference: Identifier given by the entering device.
+
+    Returns:
+        The inspection, or ``None`` if the reference is empty or unknown.
+    """
+    reference = client_reference.strip()
+    if not reference:
+        return None
+    found = _inspections().filter(client_reference=reference).first()
+    return inspection_view(found) if found is not None else None
 
 
 def list_inspections(

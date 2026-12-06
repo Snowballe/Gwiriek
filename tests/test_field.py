@@ -12,7 +12,7 @@ from PIL import Image
 from gwiriek.cli import EXIT_OK, EXIT_USAGE, main
 from gwiriek.equipment.models import Inspection, Item
 from gwiriek.equipment.services import export, inspections, items, labels, register
-from gwiriek.equipment.services.errors import InvalidDataError
+from gwiriek.equipment.services.errors import InvalidDataError, OperationNotAllowedError
 from gwiriek.equipment.services.register_pdf import register_pdf
 
 
@@ -265,8 +265,10 @@ def test_inspect_records_a_signed_inspection(admin_client, item, inspector, toda
     data = inspect_post(item, inspector, inspected_on=today.isoformat())
     response = admin_client.post(url, data)
     assert response.status_code == 302, response.context["form"].errors
-    assert response["Location"] == reverse("field:item", args=[item.id])
     recorded = Inspection.objects.get()
+    assert response["Location"] == (
+        reverse("field:item", args=[item.id]) + f"?recorded={recorded.id}"
+    )
     assert recorded.actor == "field:admin"
     assert recorded.signature.name
     assert [r["result"] for r in recorded.checklist_results] == ["ok", "ok"]
@@ -327,3 +329,62 @@ def test_admin_shows_the_signature(admin_client, item, inspector, all_ok):
     response = admin_client.get(reverse("admin:equipment_inspection_change", args=[view.id]))
     assert response.status_code == 200
     assert "<img" in response.content.decode()
+
+
+# --- Offline: idempotent recording ----------------------------------------------------------
+
+
+def test_client_reference_records_once(item, inspector, all_ok):
+    first = record(item, inspector, all_ok, client_reference="abc123")
+    again = record(item, inspector, all_ok, client_reference="abc123")
+    assert again.id == first.id
+    assert Inspection.objects.count() == 1
+    found = inspections.find_by_client_reference("abc123")
+    assert found is not None
+    assert found.id == first.id
+    assert inspections.find_by_client_reference("") is None
+    assert inspections.find_by_client_reference("unknown") is None
+
+
+def test_client_reference_of_another_item(item, inspector, all_ok, harness_model, make_item):
+    record(item, inspector, all_ok, client_reference="abc123")
+    other = make_item(harness_model, label="H-2")
+    with pytest.raises(OperationNotAllowedError):
+        record(other, inspector, all_ok, client_reference="abc123")
+
+
+def test_client_reference_length(item, inspector, all_ok):
+    with pytest.raises(InvalidDataError):
+        record(item, inspector, all_ok, client_reference="x" * 65)
+
+
+def test_inspect_sent_twice_is_recorded_once(admin_client, item, inspector, today):
+    url = reverse("field:inspect", args=[item.id])
+    data = inspect_post(item, inspector, inspected_on=today.isoformat(), submission_id="s1")
+    first = admin_client.post(url, data)
+    second = admin_client.post(url, data)
+    recorded = Inspection.objects.get()
+    assert recorded.client_reference == "s1"
+    assert first["Location"] == second["Location"]
+    assert second["Location"].endswith(f"?recorded={recorded.id}")
+
+
+def test_retirement_sent_again_is_reported_recorded(admin_client, item, inspector, today):
+    url = reverse("field:inspect", args=[item.id])
+    data = inspect_post(
+        item,
+        inspector,
+        inspected_on=today.isoformat(),
+        submission_id="s2",
+        decision="retire",
+        comment="Sangle coupée",
+    )
+    admin_client.post(url, data)
+    again = admin_client.post(url, data)  # the item is retired now
+    assert again["Location"].endswith(f"?recorded={Inspection.objects.get().id}")
+
+
+def test_form_carries_a_submission_id(admin_client, item, inspector):
+    response = admin_client.get(reverse("field:inspect", args=[item.id]))
+    assert response.context["form"]["submission_id"].value()
+    assert 'name="submission_id"' in response.content.decode()

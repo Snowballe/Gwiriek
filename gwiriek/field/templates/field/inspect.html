@@ -7,6 +7,7 @@
 {# novalidate: the choice buttons hide their radio, so the browser's own error bubbles would be invisible; the server reports errors instead. #}
 <form method="post" enctype="multipart/form-data" class="inspection" id="inspection-form" novalidate>
   {% csrf_token %}
+  {{ form.submission_id }}
   {% if form.errors %}<div class="message error" role="alert">
     <p>{% translate "The inspection was not recorded: correct the points marked below." %}</p>
     {{ form.non_field_errors }}

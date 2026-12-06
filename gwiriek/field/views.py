@@ -23,6 +23,8 @@ from gwiriek.field.forms import FieldInspectionForm, add_service_error
 
 #: Session key remembering the inspector last chosen on this device.
 INSPECTOR_SESSION_KEY = "gwiriek_field_inspector"
+#: Query parameter of the redirect after a recorded inspection, read by the offline queue.
+RECORDED_PARAM = "recorded"
 #: Inspections shown on the item card, latest first.
 RECENT_INSPECTIONS = 3
 
@@ -99,6 +101,14 @@ def item(request: HttpRequest, item_id: int) -> HttpResponse:
 def inspect(request: HttpRequest, item_id: int) -> HttpResponse:
     """Record a periodic inspection with the item's checklist and a drawn signature."""
     detail = _get_item(item_id)
+    if request.method == "POST":
+        already = inspection_services.find_by_client_reference(
+            str(request.POST.get("submission_id", ""))
+        )
+        if already is not None and already.item_id == item_id:
+            # Sent again by a phone that lost the connection: it is recorded already.
+            messages.success(request, _("Inspection recorded."))
+            return _recorded(item_id, already.id)
     obj = item_services.resolve_item(f"id:{item_id}")
     if obj.status == ItemStatus.RETIRED:
         messages.error(request, _("A retired item cannot be inspected."))
@@ -109,7 +119,7 @@ def inspect(request: HttpRequest, item_id: int) -> HttpResponse:
         if form.is_valid():
             data = form.cleaned_data
             try:
-                inspection_services.record_inspection(
+                recorded = inspection_services.record_inspection(
                     f"id:{item_id}",
                     inspector_id=data["inspector"].pk,
                     decision=data["decision"],
@@ -122,18 +132,25 @@ def inspect(request: HttpRequest, item_id: int) -> HttpResponse:
                     report_received_on=data.get("report_received_on"),
                     report_archive_location=data.get("report_archive_location", ""),
                     signature=data["signature"],
+                    client_reference=data.get("submission_id", ""),
                 )
             except ServiceError as exc:
                 add_service_error(form, exc)
             else:
                 request.session[INSPECTOR_SESSION_KEY] = data["inspector"].pk
                 messages.success(request, _("Inspection recorded."))
-                return HttpResponseRedirect(reverse("field:item", args=[item_id]))
+                return _recorded(item_id, recorded.id)
     else:
         form = FieldInspectionForm(
             item=obj, initial={"inspector": request.session.get(INSPECTOR_SESSION_KEY)}
         )
     return render(request, "field/inspect.html", {"item": detail, "form": form})
+
+
+def _recorded(item_id: int, inspection_id: int) -> HttpResponseRedirect:
+    """Redirect to the item card, marked so the offline queue knows the record exists."""
+    url = reverse("field:item", args=[item_id])
+    return HttpResponseRedirect(f"{url}?{RECORDED_PARAM}={inspection_id}")
 
 
 def _get_item(item_id: int) -> ItemDetail:

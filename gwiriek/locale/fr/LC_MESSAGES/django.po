@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 11:00+0100\n"
+"POT-Creation-Date: 2026-12-06 13:18+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -1407,6 +1407,16 @@ msgstr "statut résultant"
 msgid "recorded by"
 msgstr "enregistré par"
 
+msgid "client reference"
+msgstr "référence client"
+
+msgid ""
+"Identifier given by the device that entered the inspection, so that sending "
+"it again after a lost connection does not record it twice."
+msgstr ""
+"Identifiant donné par l'appareil qui a saisi la vérification, pour qu'un "
+"nouvel envoi après une coupure ne l'enregistre pas deux fois."
+
 msgid "recorded at"
 msgstr "enregistré le"
 
@@ -1689,6 +1699,12 @@ msgstr ""
 
 msgid "The actor of a change is required."
 msgstr "L'auteur du changement est obligatoire."
+
+msgid "The client reference is too long."
+msgstr "La référence client est trop longue."
+
+msgid "This client reference was already used for another item."
+msgstr "Cette référence client a déjà servi pour un autre article."
 
 #, python-format
 msgid "Inspection of %(date)s: %(decision)s."
@@ -2084,7 +2100,9 @@ msgid "Open"
 msgstr "Ouvrir"
 
 msgid "The inspection was not recorded: correct the points marked below."
-msgstr "La vérification n'est pas enregistrée : corrigez les points signalés ci-dessous."
+msgstr ""
+"La vérification n'est pas enregistrée : corrigez les points signalés ci-"
+"dessous."
 
 msgid "More: earlier next inspection, external report"
 msgstr "Plus : prochaine vérification avancée, rapport externe"
