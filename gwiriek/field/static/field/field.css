@@ -77,4 +77,8 @@ main { padding-bottom: 6rem; }
 .scanner { margin: 0.5rem 0 1rem; }
 .scanner video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #000;
        border-radius: 8px; }
+.scanner-zoom { display: flex; align-items: center; gap: 0.8rem; margin: 0.5rem 0; font-weight: 600; }
+.scanner-zoom input { flex: 1; min-height: 44px; padding: 0; border: 0; background: none; }
+.scanner-actions { display: flex; gap: 0.5rem; }
+.scanner-actions [aria-pressed=true] { background: var(--brand-bg); border-color: var(--brand-bg); color: #fff; }
 [hidden] { display: none !important; }

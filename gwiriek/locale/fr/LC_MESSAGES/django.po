@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:20+0100\n"
+"POT-Creation-Date: 2026-12-06 13:40+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -2165,6 +2165,12 @@ msgstr "Scanner une étiquette"
 
 msgid "Point the camera at the label."
 msgstr "Visez l'étiquette avec l'appareil photo."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Light"
+msgstr "Lampe"
 
 msgid "Close"
 msgstr "Fermer"

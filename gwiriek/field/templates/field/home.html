@@ -7,7 +7,13 @@
 <div id="scanner" class="scanner" hidden>
   <video id="scanner-video" playsinline muted></video>
   <p class="hint">{% translate "Point the camera at the label." %}</p>
-  <button type="button" class="button" id="scanner-close">{% translate "Close" %}</button>
+  <label class="scanner-zoom" id="scanner-zoom" hidden>{% translate "Zoom" %}
+    <input type="range" id="scanner-zoom-input">
+  </label>
+  <div class="scanner-actions">
+    <button type="button" class="button" id="scanner-torch" aria-pressed="false" hidden>{% translate "Light" %}</button>
+    <button type="button" class="button" id="scanner-close">{% translate "Close" %}</button>
+  </div>
 </div>
 <p class="message error" id="scan-error" hidden>{% translate "The camera could not be opened: use the phone camera or type the label." %}</p>
 <form method="get" class="search">

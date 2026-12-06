@@ -481,3 +481,5 @@ def test_home_offers_the_scanner(admin_client):
     body = admin_client.get(reverse("field:home")).content.decode()
     assert 'id="scan"' in body
     assert "/static/field/scan.js?v=" in body
+    assert 'id="scanner-zoom"' in body
+    assert 'id="scanner-torch"' in body

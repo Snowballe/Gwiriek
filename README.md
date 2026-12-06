@@ -402,7 +402,9 @@ l'admin (compte « équipe »).
   vérification, fin de vie indicative, affectation, dernières vérifications). `/field/` permet
   aussi de chercher par marquage interne ou n° de série. Dans Chrome (et l'application installée
   depuis Chrome), le bouton « Scanner une étiquette » lit le QR code ou le code-barres du n° de
-  série dans la page, y compris hors ligne.
+  série dans la page, y compris hors ligne ; zoom et lampe apparaissent si le téléphone les
+  propose. Les codes gravés dans le métal (Data Matrix Petzl, par exemple) ne sont en général
+  pas lus : tapez le n° de série.
 - **Vérification** : points de contrôle du modèle, décision, commentaire, et signature tracée
   au doigt, obligatoire sur cette page. Les règles sont celles de l'admin et de la CLI. Le
   vérificateur choisi est retenu pour l'article suivant ; la saisie est inscrite au nom
