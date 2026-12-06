@@ -5,7 +5,8 @@
 <h1>{% translate "Inspection" %}</h1>
 <p class="subtitle">{{ item.label|default:item.serial_number }} · {{ item.manufacturer }} {{ item.product_model }}</p>
 {# novalidate: the choice buttons hide their radio, so the browser's own error bubbles would be invisible; the server reports errors instead. #}
-<form method="post" enctype="multipart/form-data" class="inspection" id="inspection-form" novalidate>
+<form method="post" enctype="multipart/form-data" class="inspection" id="inspection-form" novalidate
+      data-item="{{ item.label|default:item.serial_number|default:item.lot_number }}" data-item-url="{% url 'field:item' item.id %}">
   {% csrf_token %}
   {{ form.submission_id }}
   {% if form.errors %}<div class="message error" role="alert">
@@ -55,4 +56,4 @@
   <button type="submit" class="button primary">{% translate "Record the inspection" %}</button>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{% static 'field/signature.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'field/signature.js' %}?v={{ asset_version }}" defer></script>{% endblock %}

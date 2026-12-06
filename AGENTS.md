@@ -32,7 +32,7 @@ uv run django-admin compilemessages --settings=gwiriek.settings
 | Admin | `gwiriek/equipment/admin.py` | French web UI; forms call service checks, `save_model` calls services |
 | CLI | `gwiriek/cli.py` | `gwiriek` command: parses arguments, calls services, formats output |
 | MCP | `gwiriek/mcp_server.py` | MCP tools wrapping services (official `mcp` SDK v2, stdio) |
-| Field pages | `gwiriek/field/` | mobile pages for on-site work (item card, inspection with signature); views call services |
+| Field pages | `gwiriek/field/` | mobile pages for on-site work (item card, inspection with signature), installable and usable offline (`pwa.py`, `sw.js`, `pwa.js`); views call services |
 
 Service modules: `end_of_life` and `periodicity` (pure computation), `items`,
 `assignments`, `catalog`, `people`, `inspectors`, `inspections`, `due`, `notifications`,

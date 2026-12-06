@@ -9,4 +9,9 @@
   <button type="submit">{% translate "Open" %}</button>
 </form>
 {% if error %}<p class="message error">{{ error }}</p>{% endif %}
+
+<h2>{% translate "Offline use" %}</h2>
+<p class="hint">{% translate "Before going to a site without network: download the card and the inspection form of every item not retired. Inspections recorded offline are sent when the connection comes back." %}</p>
+<button type="button" class="button" id="prepare-offline">{% translate "Prepare offline use" %}</button>
+<p class="hint" id="prepared"></p>
 {% endblock %}

@@ -1,0 +1,8 @@
+{% extends "field/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Offline" %} · Gwiriek{% endblock %}
+{% block content %}
+<h1>{% translate "Offline" %}</h1>
+<p>{% translate "This page is not kept on this phone. Pages prepared for offline use, and the items opened before, are still available." %}</p>
+<a class="button primary" href="{% url 'field:home' %}">{% translate "Find an item" %}</a>
+{% endblock %}

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:18+0100\n"
+"POT-Creation-Date: 2026-12-05 11:26+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -2077,6 +2077,76 @@ msgstr "Signature du vérificateur"
 msgid "The inspector must sign."
 msgstr "Le vérificateur doit signer."
 
+msgid "Offline: pages and data as kept on this phone."
+msgstr "Hors ligne : pages et données telles que gardées sur ce téléphone."
+
+#, python-format
+msgid "%(count)d inspection(s) waiting to be sent."
+msgstr "%(count)d vérification(s) en attente d'envoi."
+
+#, python-format
+msgid "%(count)d inspection(s) waiting: log in again to send them."
+msgstr ""
+"%(count)d vérification(s) en attente : reconnectez-vous pour les envoyer."
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Send now"
+msgstr "Envoyer maintenant"
+
+#, python-format
+msgid "Inspection of %(item)s sent."
+msgstr "Vérification de %(item)s envoyée."
+
+#, python-format
+msgid "Inspection of %(item)s refused by the server: %(reasons)s"
+msgstr "Vérification de %(item)s refusée par le serveur : %(reasons)s"
+
+msgid "see the item's page."
+msgstr "voir la fiche de l'article."
+
+msgid "Open the item"
+msgstr "Ouvrir l'article"
+
+msgid "Discard"
+msgstr "Abandonner"
+
+msgid ""
+"Discard this inspection? It was not recorded and will be lost; enter it "
+"again if needed."
+msgstr ""
+"Abandonner cette vérification ? Elle n'a pas été enregistrée et sera "
+"perdue ; saisissez-la à nouveau si besoin."
+
+msgid "Inspection recorded."
+msgstr "Vérification enregistrée."
+
+msgid ""
+"No connection: the inspection is kept on this phone and will be sent when "
+"the connection comes back."
+msgstr ""
+"Pas de connexion : la vérification est gardée sur ce téléphone et sera "
+"envoyée au retour du réseau."
+
+#, python-format
+msgid "Ready offline: %(count)d items, prepared on %(date)s."
+msgstr "Prêt hors ligne : %(count)d articles, préparé le %(date)s."
+
+msgid "Not prepared for offline use yet."
+msgstr "Pas encore préparé pour le hors ligne."
+
+#, python-format
+msgid "Downloading %(done)d / %(total)d pages…"
+msgstr "Téléchargement de %(done)d / %(total)d pages…"
+
+#, python-format
+msgid "%(count)d page(s) could not be downloaded; try again."
+msgstr "%(count)d page(s) n'ont pas pu être téléchargées ; réessayez."
+
+msgid "Preparation failed: check the connection and try again."
+msgstr "La préparation a échoué : vérifiez la connexion et réessayez."
+
 msgid "Admin"
 msgstr "Administration"
 
@@ -2098,6 +2168,21 @@ msgstr "par ex. C-012"
 
 msgid "Open"
 msgstr "Ouvrir"
+
+msgid "Offline use"
+msgstr "Utilisation hors ligne"
+
+msgid ""
+"Before going to a site without network: download the card and the inspection "
+"form of every item not retired. Inspections recorded offline are sent when "
+"the connection comes back."
+msgstr ""
+"Avant de partir sur un chantier sans réseau : téléchargez la fiche et le "
+"formulaire de vérification de chaque article non rebuté. Les vérifications "
+"enregistrées hors ligne sont envoyées au retour du réseau."
+
+msgid "Prepare offline use"
+msgstr "Préparer le hors ligne"
 
 msgid "The inspection was not recorded: correct the points marked below."
 msgstr ""
@@ -2140,13 +2225,27 @@ msgstr "signée"
 msgid "Full life record in the admin"
 msgstr "Fiche de vie complète dans l'administration"
 
+msgid "Offline"
+msgstr "Hors ligne"
+
+msgid ""
+"This page is not kept on this phone. Pages prepared for offline use, and the "
+"items opened before, are still available."
+msgstr ""
+"Cette page n'est pas gardée sur ce téléphone. Les pages préparées pour le "
+"hors ligne, et les articles déjà ouverts, restent disponibles."
+
 #, python-format
 msgid "This label was printed by another Gwiriek instance (%(host)s)."
 msgstr ""
 "Cette étiquette a été imprimée par une autre instance de Gwiriek (%(host)s)."
 
-msgid "Inspection recorded."
-msgstr "Vérification enregistrée."
+#, python-format
+msgid "%(name)s field inspections"
+msgstr "%(name)s : vérifications terrain"
+
+msgid "PPE inspections on site, also offline."
+msgstr "Vérifications des EPI sur le terrain, même hors ligne."
 
 msgid "French"
 msgstr "Français"

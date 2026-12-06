@@ -406,6 +406,23 @@ l'admin (compte « équipe »).
   vérificateur choisi est retenu pour l'article suivant ; la saisie est inscrite au nom
   `field:<utilisateur>`.
 
+### Application installée et hors ligne
+
+Les pages terrain s'installent comme une application : menu du navigateur, « Installer » ou
+« Ajouter à l'écran d'accueil ». Le navigateur ne le permet qu'en HTTPS (ou sur `localhost`) ;
+en HTTP sur le réseau local, les pages fonctionnent mais seulement en ligne.
+
+- **Préparer le hors ligne** (page d'accueil terrain) télécharge sur le téléphone la fiche et le
+  formulaire de chaque article non rebuté. Les pages ouvertes en ligne sont aussi gardées. Sans
+  réseau, la recherche par marquage, n° de série ou adresse d'étiquette se fait sur ces pages.
+- **Vérification sans réseau** : elle est gardée sur le téléphone, signature comprise, et
+  envoyée au retour du réseau (à chaque page ouverte, toutes les minutes, ou avec « Envoyer
+  maintenant »). Chaque saisie porte un identifiant : envoyée deux fois, elle n'est enregistrée
+  qu'une fois. Le serveur applique les règles habituelles ; une vérification refusée reste
+  affichée avec la raison, jusqu'à ce qu'on l'abandonne.
+- **Fin de session** : les pages gardées sont effacées du téléphone quand la session a pris fin ;
+  les vérifications en attente restent et partent après reconnexion, au nom du compte connecté.
+
 ## Import CSV
 
 Pour reprendre un parc suivi dans un tableur : une ligne par article, enregistrée en CSV

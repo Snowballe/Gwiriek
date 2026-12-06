@@ -3,20 +3,27 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f4e5f">
   <title>{% block title %}Gwiriek{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'field/field.css' %}">
+  <link rel="manifest" href="{% url 'field:manifest' %}">
+  <link rel="icon" type="image/png" href="{% static 'field/icons/icon-192.png' %}?v={{ asset_version }}">
+  <link rel="apple-touch-icon" href="{% static 'field/icons/icon-192.png' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'field/field.css' %}?v={{ asset_version }}">
 </head>
-<body>
+<body data-scope="{% url 'field:home' %}" data-sw="{% url 'field:service_worker' %}"
+      data-offline-index="{% url 'field:offline_index' %}" data-login="{% url 'admin:login' %}">
   <header class="bar">
     <a class="brand" href="{% url 'field:home' %}">Gwiriek</a>
     <a class="bar-link" href="{% url 'admin:index' %}">{% translate "Admin" %}</a>
   </header>
   <main>
+    <div id="outbox" aria-live="polite"></div>
     {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
+  {{ pwa_texts|json_script:"pwa-texts" }}
+  <script src="{% static 'field/pwa.js' %}?v={{ asset_version }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

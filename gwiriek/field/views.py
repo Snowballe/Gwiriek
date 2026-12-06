@@ -1,16 +1,20 @@
 """Field pages: find an item, read its card and record an inspection from a phone.
 
-Every view is wrapped by ``admin.site.admin_view`` in the URLs: the field pages are for
-logged-in staff, like the admin. They call the equipment services and write nothing
-through the ORM.
+The pages are wrapped by ``admin.site.admin_view`` in the URLs: they are for logged-in
+staff, like the admin. They call the equipment services and write nothing through the ORM.
+The web app manifest, the service worker and the offline page hold no data and are public:
+browsers fetch them without following a login redirect.
 """
 
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.contrib import messages
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
+from django.templatetags.static import static
 from django.urls import Resolver404, resolve, reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from gwiriek.equipment.models import InspectionDecision, ItemStatus
@@ -20,6 +24,13 @@ from gwiriek.equipment.services.errors import InvalidDataError, NotFoundError, S
 from gwiriek.equipment.services.register import assignment_text
 from gwiriek.equipment.services.views import ItemDetail
 from gwiriek.field.forms import FieldInspectionForm, add_service_error
+from gwiriek.field.pwa import (
+    CACHEABLE_HEADER,
+    SHELL_ASSETS,
+    asset_version,
+    page_context,
+    render_page,
+)
 
 #: Session key remembering the inspector last chosen on this device.
 INSPECTOR_SESSION_KEY = "gwiriek_field_inspector"
@@ -45,7 +56,9 @@ def home(request: HttpRequest) -> HttpResponse:
             error = exc.message
         else:
             return HttpResponseRedirect(reverse("field:item", args=[found.pk]))
-    return render(request, "field/home.html", {"query": query, "error": error})
+    return render_page(
+        request, "field/home.html", {"query": query, "error": error}, cacheable=not query
+    )
 
 
 def _ref_from_query(request: HttpRequest, query: str) -> str:
@@ -82,7 +95,7 @@ def _ref_from_query(request: HttpRequest, query: str) -> str:
 def item(request: HttpRequest, item_id: int) -> HttpResponse:
     """Card of an item: status, end of life, next inspection, assignment, last checks."""
     detail = _get_item(item_id)
-    return render(
+    return render_page(
         request,
         "field/item.html",
         {
@@ -144,7 +157,12 @@ def inspect(request: HttpRequest, item_id: int) -> HttpResponse:
         form = FieldInspectionForm(
             item=obj, initial={"inspector": request.session.get(INSPECTOR_SESSION_KEY)}
         )
-    return render(request, "field/inspect.html", {"item": detail, "form": form})
+    return render_page(
+        request,
+        "field/inspect.html",
+        {"item": detail, "form": form},
+        cacheable=request.method != "POST",
+    )
 
 
 def _recorded(item_id: int, inspection_id: int) -> HttpResponseRedirect:
@@ -158,3 +176,96 @@ def _get_item(item_id: int) -> ItemDetail:
         return item_services.get_item(f"id:{item_id}")
     except NotFoundError as exc:
         raise Http404(exc.message) from exc
+
+
+# --- Progressive web app --------------------------------------------------------------------
+
+
+def manifest(request: HttpRequest) -> JsonResponse:
+    """Web app manifest: installs the field pages on the home screen, full screen."""
+    name = settings.GWIRIEK_COMPANY_NAME or "Gwiriek"
+    icons = [
+        ("field/icons/icon-192.png", "192x192", "any"),
+        ("field/icons/icon-512.png", "512x512", "any"),
+        ("field/icons/icon-maskable-512.png", "512x512", "maskable"),
+    ]
+    version = asset_version()
+    data = {
+        "name": _("%(name)s field inspections") % {"name": name},
+        "short_name": "Gwiriek",
+        "description": _("PPE inspections on site, also offline."),
+        "lang": request.LANGUAGE_CODE,
+        "id": reverse("field:home"),
+        "start_url": reverse("field:home"),
+        "scope": reverse("field:home"),
+        "display": "standalone",
+        "orientation": "portrait",
+        "background_color": "#f6f7f8",
+        "theme_color": "#1f4e5f",
+        "icons": [
+            {
+                "src": f"{static(path)}?v={version}",
+                "sizes": sizes,
+                "type": "image/png",
+                "purpose": purpose,
+            }
+            for path, sizes, purpose in icons
+        ],
+    }
+    return JsonResponse(
+        data, content_type="application/manifest+json", json_dumps_params={"ensure_ascii": False}
+    )
+
+
+def service_worker(request: HttpRequest) -> HttpResponse:
+    """Service worker script, served under ``field/`` so that its scope is the field pages."""
+    version = asset_version()
+    response = render(
+        request,
+        "field/sw.js",
+        {
+            "version": version,
+            "shell": [f"{static(path)}?v={version}" for path in SHELL_ASSETS],
+            "offline_url": reverse("field:offline"),
+            "scope": reverse("field:home"),
+            "login_path": reverse("admin:login"),
+            "cacheable_header": CACHEABLE_HEADER,
+        },
+        content_type="text/javascript; charset=utf-8",
+    )
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def offline(request: HttpRequest) -> HttpResponse:
+    """Page shown by the service worker when a page is neither reachable nor kept offline."""
+    return render(request, "field/offline.html", page_context())
+
+
+def offline_index(request: HttpRequest) -> JsonResponse:
+    """Items not retired with the pages to keep offline, and what finds them by label.
+
+    The home page uses the item references to find an item without a connection; the
+    service worker downloads the pages.
+    """
+    pages = [reverse("field:home")]
+    found = []
+    for summary in item_services.list_items(
+        statuses=[s for s in ItemStatus.values if s != ItemStatus.RETIRED]
+    ):
+        item_url = reverse("field:item", args=[summary.id])
+        pages += [item_url, reverse("field:inspect", args=[summary.id])]
+        found.append(
+            {
+                "url": item_url,
+                "label": summary.label,
+                "serial_number": summary.serial_number,
+                "lot_number": summary.lot_number,
+                "name": f"{summary.manufacturer} {summary.product_model}",
+            }
+        )
+    response = JsonResponse(
+        {"prepared_at": timezone.now().isoformat(), "pages": pages, "items": found}
+    )
+    response["Cache-Control"] = "no-store"
+    return response

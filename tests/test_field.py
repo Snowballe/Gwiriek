@@ -388,3 +388,90 @@ def test_form_carries_a_submission_id(admin_client, item, inspector):
     response = admin_client.get(reverse("field:inspect", args=[item.id]))
     assert response.context["form"]["submission_id"].value()
     assert 'name="submission_id"' in response.content.decode()
+
+
+# --- Offline: pages kept by the service worker ----------------------------------------------
+
+
+def test_pages_are_marked_cacheable(admin_client, item, inspector, today):
+    header = "X-Gwiriek-Cacheable"
+    assert admin_client.get(reverse("field:home")).has_header(header)
+    assert admin_client.get(reverse("field:item", args=[item.id])).has_header(header)
+    assert admin_client.get(reverse("field:inspect", args=[item.id])).has_header(header)
+    assert not admin_client.get(reverse("field:home"), {"q": "nope"}).has_header(header)
+    refused = admin_client.post(
+        reverse("field:inspect", args=[item.id]),
+        inspect_post(item, inspector, inspected_on=today.isoformat(), signature=""),
+    )
+    assert not refused.has_header(header)
+
+
+def test_page_with_a_message_is_not_cacheable(admin_client, item, inspector, today):
+    response = admin_client.post(
+        reverse("field:inspect", args=[item.id]),
+        inspect_post(item, inspector, inspected_on=today.isoformat()),
+        follow=True,
+    )
+    assert "Vérification enregistrée." in response.content.decode()
+    assert not response.has_header("X-Gwiriek-Cacheable")
+
+
+def test_manifest_is_public(client):
+    response = client.get(reverse("field:manifest"))
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/manifest+json"
+    data = response.json()
+    assert data["start_url"] == data["scope"] == reverse("field:home")
+    assert data["display"] == "standalone"
+    assert {icon["sizes"] for icon in data["icons"]} == {"192x192", "512x512"}
+    assert any(icon["purpose"] == "maskable" for icon in data["icons"])
+
+
+def test_service_worker_is_public_and_versioned(client):
+    from gwiriek.field.pwa import asset_version
+
+    response = client.get(reverse("field:service_worker"))
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/javascript")
+    assert response["Cache-Control"] == "no-cache"
+    body = response.content.decode()
+    assert asset_version() in body
+    # escapejs writes "=" as \u003D, which JavaScript reads back as "=".
+    assert f"/static/field/pwa.js?v\\u003D{asset_version()}" in body
+    assert reverse("field:offline") in body
+
+
+def test_shell_assets_exist():
+    from gwiriek.field.pwa import SHELL_ASSETS, STATIC_DIR, asset_version
+
+    assert all((STATIC_DIR / name).is_file() for name in SHELL_ASSETS)
+    assert len(asset_version()) == 10
+
+
+def test_offline_page_is_public(client):
+    response = client.get(reverse("field:offline"))
+    assert response.status_code == 200
+    assert reverse("field:home") in response.content.decode()
+
+
+def test_offline_index(admin_client, client, item, harness_model, make_item):
+    retired = make_item(harness_model, label="H-9")
+    items.change_status(retired.id, "retired", actor="t", reason="Usé")
+    assert client.get(reverse("field:offline_index")).status_code == 302
+    data = admin_client.get(reverse("field:offline_index")).json()
+    item_url = reverse("field:item", args=[item.id])
+    assert [i["url"] for i in data["items"]] == [item_url]
+    assert data["items"][0]["label"] == "H-1"
+    assert data["pages"] == [
+        reverse("field:home"),
+        item_url,
+        reverse("field:inspect", args=[item.id]),
+    ]
+    assert data["prepared_at"]
+
+
+def test_field_pages_link_the_app(admin_client, item):
+    body = admin_client.get(reverse("field:item", args=[item.id])).content.decode()
+    assert reverse("field:manifest") in body
+    assert 'id="pwa-texts"' in body
+    assert 'id="outbox"' in body

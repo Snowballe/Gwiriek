@@ -69,3 +69,8 @@ summary { cursor: pointer; color: var(--brand); min-height: 44px; display: flex;
        border-radius: 8px; touch-action: none; margin-bottom: 0.5rem; }
 .point:has(.errorlist) .point-label, .field:has(.errorlist) label { color: var(--bad); font-weight: 700; }
 main { padding-bottom: 6rem; }
+.button.small { min-height: 40px; padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.message.offline { border-left-color: var(--warn); }
+.message.pending { border-left-color: var(--warn); }
+.message .button { margin-top: 0.4rem; }
+#outbox:empty { display: none; }
