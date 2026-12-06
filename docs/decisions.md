@@ -66,3 +66,4 @@
 | 2026-12-05 | The phone is considered offline when a request to the server fails, not from `navigator.onLine` | `navigator.onLine` only tells whether the phone has a network, not whether that network reaches the server (site Wi-Fi, USB). |
 | 2026-12-05 | Shell assets carry a content hash in their URL and are served by path to pages kept from an earlier version | Pages prepared before an update must keep their style and scripts offline. |
 | 2026-12-05 | The manifest, the service worker and the offline page are public | Browsers fetch them without following a login redirect; they hold no data. |
+| 2026-12-06 | The in-page scanner uses the browser's `BarcodeDetector` only, shown where it exists (Chrome on Android); no JavaScript decoder is bundled | The installed app runs in Chrome; elsewhere the phone camera opens the QR URL. A scanned code is submitted as a search, so offline lookup and the other-instance check apply unchanged. |

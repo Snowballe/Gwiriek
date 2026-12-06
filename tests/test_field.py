@@ -475,3 +475,9 @@ def test_field_pages_link_the_app(admin_client, item):
     assert reverse("field:manifest") in body
     assert 'id="pwa-texts"' in body
     assert 'id="outbox"' in body
+
+
+def test_home_offers_the_scanner(admin_client):
+    body = admin_client.get(reverse("field:home")).content.decode()
+    assert 'id="scan"' in body
+    assert "/static/field/scan.js?v=" in body

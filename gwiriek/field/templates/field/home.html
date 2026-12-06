@@ -1,8 +1,15 @@
 {% extends "field/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block content %}
 <h1>{% translate "Find an item" %}</h1>
 <p class="hint">{% translate "Scan the QR label with the phone camera, or type the internal label or serial number." %}</p>
+<button type="button" class="button primary" id="scan" hidden>{% translate "Scan a label" %}</button>
+<div id="scanner" class="scanner" hidden>
+  <video id="scanner-video" playsinline muted></video>
+  <p class="hint">{% translate "Point the camera at the label." %}</p>
+  <button type="button" class="button" id="scanner-close">{% translate "Close" %}</button>
+</div>
+<p class="message error" id="scan-error" hidden>{% translate "The camera could not be opened: use the phone camera or type the label." %}</p>
 <form method="get" class="search">
   <label for="q" class="visually-hidden">{% translate "Internal label or serial number" %}</label>
   <input id="q" name="q" value="{{ query }}" placeholder="{% translate 'e.g. C-012' %}" autocomplete="off" autocapitalize="characters" autofocus>
@@ -15,3 +22,4 @@
 <button type="button" class="button" id="prepare-offline">{% translate "Prepare offline use" %}</button>
 <p class="hint" id="prepared"></p>
 {% endblock %}
+{% block scripts %}<script src="{% static 'field/scan.js' %}?v={{ asset_version }}" defer></script>{% endblock %}

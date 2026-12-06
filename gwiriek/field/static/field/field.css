@@ -74,3 +74,7 @@ main { padding-bottom: 6rem; }
 .message.pending { border-left-color: var(--warn); }
 .message .button { margin-top: 0.4rem; }
 #outbox:empty { display: none; }
+.scanner { margin: 0.5rem 0 1rem; }
+.scanner video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #000;
+       border-radius: 8px; }
+[hidden] { display: none !important; }

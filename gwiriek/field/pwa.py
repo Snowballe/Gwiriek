@@ -22,6 +22,7 @@ SHELL_ASSETS = (
     "field/field.css",
     "field/pwa.js",
     "field/signature.js",
+    "field/scan.js",
     "field/icons/icon-192.png",
     "field/icons/icon-512.png",
     "field/icons/icon-maskable-512.png",
