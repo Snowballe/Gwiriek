@@ -32,17 +32,18 @@ uv run django-admin compilemessages --settings=gwiriek.settings
 | Admin | `gwiriek/equipment/admin.py` | French web UI; forms call service checks, `save_model` calls services |
 | CLI | `gwiriek/cli.py` | `gwiriek` command: parses arguments, calls services, formats output |
 | MCP | `gwiriek/mcp_server.py` | MCP tools wrapping services (official `mcp` SDK v2, stdio) |
+| Field pages | `gwiriek/field/` | mobile pages for on-site work (item card, inspection with signature), installable and usable offline (`pwa.py`, `sw.js`, `pwa.js`); views call services |
 
 Service modules: `end_of_life` and `periodicity` (pure computation), `items`,
 `assignments`, `catalog`, `people`, `inspectors`, `inspections`, `due`, `notifications`,
 `register` (safety register and its CSV) and `register_pdf` (its PDF), `export` (full
-export, JSON and ZIP), `importer` (CSV import of items), `views` (dataclasses returned to
-callers), `errors`.
+export, JSON and ZIP), `importer` (CSV import of items), `labels` (QR labels PDF), `views`
+(dataclasses returned to callers), `errors`.
 
 ## Rules
 
-- **Business logic lives in the services.** Admin, CLI and MCP never duplicate a rule nor
-  write items, statuses or assignments through the ORM directly.
+- **Business logic lives in the services.** Admin, CLI, MCP and field pages never duplicate
+  a rule nor write items, statuses or assignments through the ORM directly.
 - Every item write goes through `services.items.save_item`, which records status changes in
   the append-only `StatusChange` log.
 - Inspections are append-only like `StatusChange`, created only by

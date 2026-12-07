@@ -552,6 +552,11 @@ def inspection_report_path(instance: "Inspection", filename: str) -> str:
     return f"inspections/{instance.item_id}/{filename}"
 
 
+def inspection_signature_path(instance: "Inspection", filename: str) -> str:
+    """Store inspector signatures next to the reports, under a directory per item."""
+    return f"inspections/{instance.item_id}/signatures/{filename}"
+
+
 class Inspection(models.Model):
     """Immutable periodic inspection record (Copalme fields 8-13, R4323-100 to 102).
 
@@ -598,10 +603,27 @@ class Inspection(models.Model):
         blank=True,
         help_text=_("Where an external report is archived, when it is not attached."),
     )
+    signature = models.FileField(
+        _("inspector signature"),
+        upload_to=inspection_signature_path,
+        blank=True,
+        editable=False,
+        help_text=_("Handwritten signature of the inspector, drawn on the field page (PNG)."),
+    )
     resulting_status = models.CharField(
         _("resulting status"), max_length=20, choices=ItemStatus.choices
     )
     actor = models.CharField(_("recorded by"), max_length=150)
+    client_reference = models.CharField(
+        _("client reference"),
+        max_length=64,
+        blank=True,
+        editable=False,
+        help_text=_(
+            "Identifier given by the device that entered the inspection, so that sending it "
+            "again after a lost connection does not record it twice."
+        ),
+    )
     created_at = models.DateTimeField(_("recorded at"), auto_now_add=True)
 
     objects = InspectionQuerySet.as_manager()
@@ -618,6 +640,11 @@ class Inspection(models.Model):
             models.CheckConstraint(
                 condition=~Q(decision="retire") | Q(next_due_on__isnull=True),
                 name="inspection_retired_has_no_next_due",
+            ),
+            models.UniqueConstraint(
+                fields=["client_reference"],
+                condition=~Q(client_reference=""),
+                name="unique_inspection_client_reference",
             ),
         ]
 

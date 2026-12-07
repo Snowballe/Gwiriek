@@ -31,6 +31,7 @@ from gwiriek.equipment.services import importer as import_services
 from gwiriek.equipment.services import inspections as inspection_services
 from gwiriek.equipment.services import inspectors as inspector_services
 from gwiriek.equipment.services import items as item_services
+from gwiriek.equipment.services import labels as label_services
 from gwiriek.equipment.services import register as register_services
 from gwiriek.equipment.services import register_pdf
 from gwiriek.equipment.services._common import today
@@ -314,7 +315,7 @@ class ItemForm(forms.ModelForm[models.Item]):
     assign_date = forms.DateField(
         label=_("from"),
         required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
         help_text=_("Defaults to today."),
     )
 
@@ -394,7 +395,7 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
         "updated_at",
     )
     inlines = (AttachmentInline, InspectionInline, AssignmentInline, StatusChangeInline)
-    actions = ("export_register_pdf", "export_register_csv")
+    actions = ("export_register_pdf", "export_register_csv", "print_labels")
     fieldsets = (
         (
             None,
@@ -539,6 +540,22 @@ class ItemAdmin(admin.ModelAdmin[models.Item]):
         """Download the life records of the selected items as one PDF."""
         register = register_services.safety_register(item_ids=queryset.values_list("pk", flat=True))
         return _download(register_pdf.register_pdf(register), "application/pdf", "registre.pdf")
+
+    @admin.action(description=_("Print QR labels (PDF)"))
+    def print_labels(
+        self, request: HttpRequest, queryset: QuerySet[models.Item]
+    ) -> HttpResponse | None:
+        """Download QR labels of the selected items, linking to their field pages."""
+        base_url = settings.GWIRIEK_BASE_URL or request.build_absolute_uri("/")
+        selected = list(
+            queryset.select_related("product_model__manufacturer").order_by("label", "pk")
+        )
+        try:
+            content = label_services.labels_pdf(selected, base_url)
+        except ServiceError as exc:
+            self.message_user(request, exc.message, admin_messages.ERROR)
+            return None
+        return _download(content, "application/pdf", "etiquettes.pdf")
 
     @admin.action(description=_("Export the safety register (CSV)"))
     def export_register_csv(
@@ -802,9 +819,9 @@ class InspectionForm(forms.ModelForm[models.Inspection]):
             "report_archive_location",
         )
         widgets: ClassVar = {
-            "inspected_on": forms.DateInput(attrs={"type": "date"}),
-            "next_due_on": forms.DateInput(attrs={"type": "date"}),
-            "report_received_on": forms.DateInput(attrs={"type": "date"}),
+            "inspected_on": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "next_due_on": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "report_received_on": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
         }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -881,6 +898,7 @@ class InspectionAdmin(admin.ModelAdmin[models.Inspection]):
         "report",
         "report_received_on",
         "report_archive_location",
+        "signature_image",
         "actor",
         "created_at",
     )
@@ -993,6 +1011,17 @@ class InspectionAdmin(admin.ModelAdmin[models.Inspection]):
                 gettext("valid until %(date)s") % {"date": snap["authorization_valid_until"]}
             )
         return " - ".join(parts)
+
+    @admin.display(description=_("inspector signature"))
+    def signature_image(self, obj: models.Inspection) -> str:
+        """Drawn signature, or a dash when the inspection was not signed."""
+        if not obj.signature:
+            return "-"
+        return format_html(
+            '<img src="{}" alt="{}" style="max-width: 320px; background: #fff;">',
+            obj.signature.url,
+            gettext("Signature"),
+        )
 
     @admin.display(description=_("checklist results"))
     def checklist(self, obj: models.Inspection) -> str:

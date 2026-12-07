@@ -1,0 +1,38 @@
+{% extends "field/base.html" %}
+{% load i18n %}
+{% block title %}{{ item.label|default:item.serial_number }} · Gwiriek{% endblock %}
+{% block content %}
+<h1>{{ item.label|default:item.serial_number|default:item.lot_number }}</h1>
+<p class="subtitle">{{ item.manufacturer }} {{ item.product_model }}</p>
+<p><span class="status status-{{ item.status }}">{{ status_label }}</span></p>
+
+<dl class="facts">
+  {% if item.serial_number %}<dt>{% translate "Serial number" %}</dt><dd>{{ item.serial_number }}</dd>{% endif %}
+  {% if item.lot_number %}<dt>{% translate "Lot number" %}</dt><dd>{{ item.lot_number }}</dd>{% endif %}
+  <dt>{% translate "Assigned to" %}</dt><dd>{{ assigned_to|default:_("not assigned") }}</dd>
+  <dt>{% translate "Next inspection" %}</dt>
+  <dd class="{% if item.next_inspection.overdue %}alert{% endif %}">
+    {% if item.next_inspection.due_on %}{{ item.next_inspection.due_on|date:"d/m/Y" }}{% if item.next_inspection.overdue %} · {% translate "overdue" %}{% endif %}{% else %}{% translate "now" %}{% endif %}
+  </dd>
+  <dt>{% translate "End of life" %}</dt>
+  <dd class="{% if item.end_of_life.expired %}alert{% endif %}">
+    {% if item.end_of_life.end_date %}{{ item.end_of_life.end_date|date:"d/m/Y" }}{% if item.end_of_life.expired %} · {% translate "passed" %}{% endif %}{% else %}{% translate "to determine" %}{% endif %}
+  </dd>
+</dl>
+<p class="hint">{{ item.end_of_life.disclaimer }}</p>
+
+{% if can_inspect %}<a class="button primary" href="{% url 'field:inspect' item.id %}">{% translate "Inspect" %}</a>{% endif %}
+
+<h2>{% translate "Latest inspections" %}</h2>
+{% for ins, decision in inspections %}
+<div class="card">
+  <strong>{{ ins.inspected_on|date:"d/m/Y" }}</strong> · {{ ins.inspector }}<br>
+  {{ decision }}
+  {% if ins.signature %} · {% translate "signed" %}{% endif %}
+  {% if ins.comment %}<p class="hint">{{ ins.comment }}</p>{% endif %}
+</div>
+{% empty %}
+<p class="hint">{% translate "No inspection recorded." %}</p>
+{% endfor %}
+<p><a href="{% url 'admin:equipment_item_change' item.id %}">{% translate "Full life record in the admin" %}</a></p>
+{% endblock %}

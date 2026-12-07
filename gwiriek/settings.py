@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "gwiriek.equipment",
+    "gwiriek.field",
 ]
 
 MIDDLEWARE = [
@@ -153,5 +154,9 @@ GWIRIEK_ALERT_RECIPIENTS = _env_list("GWIRIEK_ALERT_RECIPIENTS")
 
 # User company, printed on the safety register (Copalme field 12): name, and free details
 # such as address and SIRET number.
+# Public address of the instance, written in the QR labels (e.g. https://epi.example.org).
+# When empty, the admin uses the address it is reached at; the CLI needs --base-url.
+GWIRIEK_BASE_URL = os.environ.get("GWIRIEK_BASE_URL", "").strip()
+
 GWIRIEK_COMPANY_NAME = os.environ.get("GWIRIEK_COMPANY_NAME", "")
 GWIRIEK_COMPANY_DETAILS = os.environ.get("GWIRIEK_COMPANY_DETAILS", "").replace("\\n", "\n")

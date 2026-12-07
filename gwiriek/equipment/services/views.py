@@ -216,6 +216,7 @@ class InspectionView:
     report: str
     report_received_on: date | None
     report_archive_location: str
+    signature: str
     resulting_status: str
     actor: str
     created_at: datetime
@@ -625,6 +626,7 @@ def inspection_view(inspection: models.Inspection) -> InspectionView:
         report=inspection.report.name or "",
         report_received_on=inspection.report_received_on,
         report_archive_location=inspection.report_archive_location,
+        signature=inspection.signature.name or "",
         resulting_status=inspection.resulting_status,
         actor=inspection.actor,
         created_at=inspection.created_at,

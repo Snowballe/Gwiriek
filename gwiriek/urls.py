@@ -1,7 +1,8 @@
-"""URL configuration: the Django admin is the only web interface of the core.
+"""URL configuration: the Django admin, and the field pages under ``field/``.
 
-The language switcher (``i18n/setlang/``), uploaded files and the full export are declared
-before the admin, which is mounted at the root and would otherwise catch their URLs.
+The language switcher (``i18n/setlang/``), uploaded files, the full export and the field
+pages are declared before the admin, which is mounted at the root and would otherwise catch
+their URLs.
 
 Uploaded files (attachments, inspection reports, written authorizations) are served to
 logged-in staff only, in production as in development: they are never public.
@@ -21,5 +22,6 @@ urlpatterns = [
         name="gwiriek_media",
     ),
     path("export/", admin.site.admin_view(export_view), name="gwiriek_export"),
+    path("field/", include("gwiriek.field.urls")),
     path("", admin.site.urls),
 ]

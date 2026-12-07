@@ -62,6 +62,7 @@ def export_data() -> DataExport:
     referenced = (
         {a.file for i in items for a in i.attachments}
         | {ins.report for i in items for ins in i.inspections}
+        | {ins.signature for i in items for ins in i.inspections}
         | {i.authorization_document.name or "" for i in inspectors}
     )
     files = sorted(referenced - {""})

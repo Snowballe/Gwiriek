@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gwiriek\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 19:03+0100\n"
+"POT-Creation-Date: 2026-12-06 13:40+0100\n"
 "PO-Revision-Date: 2026-11-19 13:00+0100\n"
 "Last-Translator: Gwiriek contributors\n"
 "Language-Team: French\n"
@@ -335,6 +335,13 @@ msgstr "un PDF ne s'affiche pas dans un terminal : utilisez --output FICHIER."
 msgid "Register written to %(path)s (%(count)d items)."
 msgstr "Registre écrit dans %(path)s (%(count)d article(s))."
 
+msgid "give the instance address with --base-url or GWIRIEK_BASE_URL."
+msgstr "indiquez l'adresse de l'instance avec --base-url ou GWIRIEK_BASE_URL."
+
+#, python-format
+msgid "Labels written to %(path)s (%(count)d items)."
+msgstr "Étiquettes écrites dans %(path)s (%(count)d article(s))."
+
 #, python-format
 msgid "%(count)d inspection(s)."
 msgstr "%(count)d vérification(s)."
@@ -618,6 +625,26 @@ msgstr ""
 msgid "include items retired more than 5 years ago"
 msgstr "inclure les articles rebutés depuis plus de 5 ans"
 
+msgid "QR labels linking each item to its field page (PDF)"
+msgstr "étiquettes QR menant chaque article à sa page terrain (PDF)"
+
+msgid ""
+"A4 sheets of 3 x 7 labels (70 x 42.4 mm). Each QR code opens the item's "
+"field page on this instance. Without --item, every item not retired is "
+"labelled."
+msgstr ""
+"Planches A4 de 3 x 7 étiquettes (70 x 42,4 mm). Chaque QR code ouvre la page "
+"terrain de l'article sur cette instance. Sans --item, tous les articles non "
+"rebutés sont étiquetés."
+
+msgid ""
+"address of the instance, e.g. https://epi.example.org (GWIRIEK_BASE_URL)"
+msgstr ""
+"adresse de l'instance, par ex. https://epi.example.org (GWIRIEK_BASE_URL)"
+
+msgid "labels already used on the first sheet, left blank"
+msgstr "étiquettes déjà utilisées sur la première planche, laissées vides"
+
 msgid "periodic inspections"
 msgstr "vérifications périodiques"
 
@@ -889,6 +916,9 @@ msgstr "Télécharger la fiche de vie (PDF)"
 msgid "Export the safety register (PDF)"
 msgstr "Exporter le registre de sécurité (PDF)"
 
+msgid "Print QR labels (PDF)"
+msgstr "Imprimer les étiquettes QR (PDF)"
+
 msgid "Export the safety register (CSV)"
 msgstr "Exporter le registre de sécurité (CSV)"
 
@@ -1009,6 +1039,12 @@ msgstr "vérificateur à la date"
 #, python-format
 msgid "valid until %(date)s"
 msgstr "valable jusqu'au %(date)s"
+
+msgid "inspector signature"
+msgstr "signature du vérificateur"
+
+msgid "Signature"
+msgstr "Signature"
 
 msgid "checklist results"
 msgstr "résultats des points de contrôle"
@@ -1361,11 +1397,25 @@ msgstr "lieu d'archivage du rapport"
 msgid "Where an external report is archived, when it is not attached."
 msgstr "Lieu d'archivage d'un rapport externe non joint."
 
+msgid "Handwritten signature of the inspector, drawn on the field page (PNG)."
+msgstr ""
+"Signature manuscrite du vérificateur, tracée sur la page terrain (PNG)."
+
 msgid "resulting status"
 msgstr "statut résultant"
 
 msgid "recorded by"
 msgstr "enregistré par"
+
+msgid "client reference"
+msgstr "référence client"
+
+msgid ""
+"Identifier given by the device that entered the inspection, so that sending "
+"it again after a lost connection does not record it twice."
+msgstr ""
+"Identifiant donné par l'appareil qui a saisi la vérification, pour qu'un "
+"nouvel envoi après une coupure ne l'enregistre pas deux fois."
 
 msgid "recorded at"
 msgstr "enregistré le"
@@ -1529,6 +1579,19 @@ msgid ""
 msgstr ""
 "Aucune colonne reconnue ; partez du modèle (gwiriek import --template)."
 
+msgid "The signature must be a PNG image."
+msgstr "La signature doit être une image PNG."
+
+msgid "Invalid signature image."
+msgstr "Image de signature invalide."
+
+#, python-format
+msgid "The signature image is too large (at most %(size)d KB)."
+msgstr "L'image de signature est trop lourde (%(size)d Ko au plus)."
+
+msgid "Image too large."
+msgstr "Image trop lourde."
+
 #, python-format
 msgid "Unknown result %(result)s for %(point)s."
 msgstr "Résultat %(result)s inconnu pour %(point)s."
@@ -1636,6 +1699,12 @@ msgstr ""
 
 msgid "The actor of a change is required."
 msgstr "L'auteur du changement est obligatoire."
+
+msgid "The client reference is too long."
+msgstr "La référence client est trop longue."
+
+msgid "This client reference was already used for another item."
+msgstr "Cette référence client a déjà servi pour un autre article."
 
 #, python-format
 msgid "Inspection of %(date)s: %(decision)s."
@@ -1770,6 +1839,37 @@ msgstr ""
 msgid "The item already has the status %(status)s."
 msgstr "L'article a déjà le statut %(status)s."
 
+msgid ""
+"The base URL must start with https:// or http://, e.g. https://"
+"epi.example.org."
+msgstr ""
+"L'adresse de base doit commencer par https:// ou http://, par ex. https://"
+"epi.example.org."
+
+msgid "Invalid URL."
+msgstr "Adresse invalide."
+
+msgid "There is no item to label."
+msgstr "Aucun article à étiqueter."
+
+#, python-format
+msgid "The number of labels to skip must be between 0 and %(max)d."
+msgstr "Le nombre d'étiquettes à sauter doit être compris entre 0 et %(max)d."
+
+msgid "Out of range."
+msgstr "Hors limites."
+
+msgid "Gwiriek item labels"
+msgstr "Étiquettes d'articles Gwiriek"
+
+#, python-format
+msgid "S/N %(number)s"
+msgstr "N° de série %(number)s"
+
+#, python-format
+msgid "Lot %(number)s"
+msgstr "Lot %(number)s"
+
 #, python-format
 msgid "end of life %(date)s"
 msgstr "fin de vie %(date)s"
@@ -1826,14 +1926,6 @@ msgstr "reçu le %(date)s"
 msgid "archived at %(place)s"
 msgstr "archivé : %(place)s"
 
-#, python-format
-msgid "S/N %(number)s"
-msgstr "N° de série %(number)s"
-
-#, python-format
-msgid "Lot %(number)s"
-msgstr "Lot %(number)s"
-
 msgid "Company"
 msgstr "Entreprise"
 
@@ -1863,6 +1955,9 @@ msgstr "Prochaine vérification"
 
 msgid "Recorded at"
 msgstr "Enregistré le"
+
+msgid "Signed by the inspector"
+msgstr "Signée par le vérificateur"
 
 msgid "Safety register: PPE against falls from height"
 msgstr "Registre de sécurité : EPI contre les chutes de hauteur"
@@ -1963,6 +2058,214 @@ msgstr "Page %(page)d"
 
 msgid "Safety register"
 msgstr "Registre de sécurité"
+
+msgid "Field pages"
+msgstr "Pages terrain"
+
+msgid "Next inspection (earlier than the model's interval)"
+msgstr "Prochaine vérification (avant l'intervalle du modèle)"
+
+msgid "Report received on"
+msgstr "Rapport reçu le"
+
+msgid "Report archive location"
+msgstr "Lieu d'archivage du rapport"
+
+msgid "Inspector signature"
+msgstr "Signature du vérificateur"
+
+msgid "The inspector must sign."
+msgstr "Le vérificateur doit signer."
+
+msgid "Offline: pages and data as kept on this phone."
+msgstr "Hors ligne : pages et données telles que gardées sur ce téléphone."
+
+#, python-format
+msgid "%(count)d inspection(s) waiting to be sent."
+msgstr "%(count)d vérification(s) en attente d'envoi."
+
+#, python-format
+msgid "%(count)d inspection(s) waiting: log in again to send them."
+msgstr ""
+"%(count)d vérification(s) en attente : reconnectez-vous pour les envoyer."
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Send now"
+msgstr "Envoyer maintenant"
+
+#, python-format
+msgid "Inspection of %(item)s sent."
+msgstr "Vérification de %(item)s envoyée."
+
+#, python-format
+msgid "Inspection of %(item)s refused by the server: %(reasons)s"
+msgstr "Vérification de %(item)s refusée par le serveur : %(reasons)s"
+
+msgid "see the item's page."
+msgstr "voir la fiche de l'article."
+
+msgid "Open the item"
+msgstr "Ouvrir l'article"
+
+msgid "Discard"
+msgstr "Abandonner"
+
+msgid ""
+"Discard this inspection? It was not recorded and will be lost; enter it "
+"again if needed."
+msgstr ""
+"Abandonner cette vérification ? Elle n'a pas été enregistrée et sera "
+"perdue ; saisissez-la à nouveau si besoin."
+
+msgid "Inspection recorded."
+msgstr "Vérification enregistrée."
+
+msgid ""
+"No connection: the inspection is kept on this phone and will be sent when "
+"the connection comes back."
+msgstr ""
+"Pas de connexion : la vérification est gardée sur ce téléphone et sera "
+"envoyée au retour du réseau."
+
+#, python-format
+msgid "Ready offline: %(count)d items, prepared on %(date)s."
+msgstr "Prêt hors ligne : %(count)d articles, préparé le %(date)s."
+
+msgid "Not prepared for offline use yet."
+msgstr "Pas encore préparé pour le hors ligne."
+
+#, python-format
+msgid "Downloading %(done)d / %(total)d pages…"
+msgstr "Téléchargement de %(done)d / %(total)d pages…"
+
+#, python-format
+msgid "%(count)d page(s) could not be downloaded; try again."
+msgstr "%(count)d page(s) n'ont pas pu être téléchargées ; réessayez."
+
+msgid "Preparation failed: check the connection and try again."
+msgstr "La préparation a échoué : vérifiez la connexion et réessayez."
+
+msgid "Admin"
+msgstr "Administration"
+
+msgid "Find an item"
+msgstr "Trouver un article"
+
+msgid ""
+"Scan the QR label with the phone camera, or type the internal label or "
+"serial number."
+msgstr ""
+"Scannez l'étiquette QR avec l'appareil photo du téléphone, ou tapez le "
+"marquage interne ou le numéro de série."
+
+msgid "Scan a label"
+msgstr "Scanner une étiquette"
+
+msgid "Point the camera at the label."
+msgstr "Visez l'étiquette avec l'appareil photo."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Light"
+msgstr "Lampe"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "The camera could not be opened: use the phone camera or type the label."
+msgstr ""
+"L'appareil photo n'a pas pu être ouvert : utilisez l'appareil photo du "
+"téléphone ou tapez le marquage."
+
+msgid "Internal label or serial number"
+msgstr "Marquage interne ou numéro de série"
+
+msgid "e.g. C-012"
+msgstr "par ex. C-012"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Offline use"
+msgstr "Utilisation hors ligne"
+
+msgid ""
+"Before going to a site without network: download the card and the inspection "
+"form of every item not retired. Inspections recorded offline are sent when "
+"the connection comes back."
+msgstr ""
+"Avant de partir sur un chantier sans réseau : téléchargez la fiche et le "
+"formulaire de vérification de chaque article non rebuté. Les vérifications "
+"enregistrées hors ligne sont envoyées au retour du réseau."
+
+msgid "Prepare offline use"
+msgstr "Préparer le hors ligne"
+
+msgid "The inspection was not recorded: correct the points marked below."
+msgstr ""
+"La vérification n'est pas enregistrée : corrigez les points signalés ci-"
+"dessous."
+
+msgid "More: earlier next inspection, external report"
+msgstr "Plus : prochaine vérification avancée, rapport externe"
+
+msgid "Sign here"
+msgstr "Signez ici"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Record the inspection"
+msgstr "Enregistrer la vérification"
+
+msgid "not assigned"
+msgstr "non affecté"
+
+msgid "overdue"
+msgstr "en retard"
+
+msgid "passed"
+msgstr "dépassée"
+
+msgid "to determine"
+msgstr "à déterminer"
+
+msgid "Inspect"
+msgstr "Vérifier"
+
+msgid "Latest inspections"
+msgstr "Dernières vérifications"
+
+msgid "signed"
+msgstr "signée"
+
+msgid "Full life record in the admin"
+msgstr "Fiche de vie complète dans l'administration"
+
+msgid "Offline"
+msgstr "Hors ligne"
+
+msgid ""
+"This page is not kept on this phone. Pages prepared for offline use, and the "
+"items opened before, are still available."
+msgstr ""
+"Cette page n'est pas gardée sur ce téléphone. Les pages préparées pour le "
+"hors ligne, et les articles déjà ouverts, restent disponibles."
+
+#, python-format
+msgid "This label was printed by another Gwiriek instance (%(host)s)."
+msgstr ""
+"Cette étiquette a été imprimée par une autre instance de Gwiriek (%(host)s)."
+
+#, python-format
+msgid "%(name)s field inspections"
+msgstr "%(name)s : vérifications terrain"
+
+msgid "PPE inspections on site, also offline."
+msgstr "Vérifications des EPI sur le terrain, même hors ligne."
 
 msgid "French"
 msgstr "Français"

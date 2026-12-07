@@ -285,6 +285,7 @@ def register_csv(register: SafetyRegister) -> str:
             _("Report"),
             _("Recorded by"),
             _("Recorded at"),
+            _("Signed by the inspector"),
         ]
     )
     for entry in register.entries:
@@ -316,7 +317,7 @@ def register_csv(register: SafetyRegister) -> str:
             assignment_text(item.current_assignment),
         ]
         if not item.inspections:
-            writer.writerow([*base, *[""] * 10])
+            writer.writerow([*base, *[""] * 11])
             continue
         for inspection in reversed(item.inspections):  # oldest first
             writer.writerow(
@@ -332,6 +333,7 @@ def register_csv(register: SafetyRegister) -> str:
                     report_text(inspection),
                     inspection.actor,
                     timezone.localtime(inspection.created_at).strftime("%Y-%m-%d %H:%M"),
+                    _("yes") if inspection.signature else "",
                 ]
             )
     return buffer.getvalue()
