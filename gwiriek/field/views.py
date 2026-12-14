@@ -200,8 +200,8 @@ def manifest(request: HttpRequest) -> JsonResponse:
         "scope": reverse("field:home"),
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#f6f7f8",
-        "theme_color": "#1f4e5f",
+        "background_color": settings.GWIRIEK_THEME_BACKGROUND,
+        "theme_color": settings.GWIRIEK_THEME_COLOR,
         "icons": [
             {
                 "src": f"{static(path)}?v={version}",

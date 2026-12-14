@@ -11,6 +11,7 @@ import django_stubs_ext
 from django.utils.translation import gettext_lazy as _
 
 from gwiriek.dburl import parse_database_url
+from gwiriek.theme import load_stylesheet, parse_colour
 
 # Makes generic classes such as ``ModelAdmin[Model]`` subscriptable at runtime.
 django_stubs_ext.monkeypatch()
@@ -94,6 +95,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
+                "gwiriek.theme.theme",
             ],
         },
     },
@@ -160,3 +162,13 @@ GWIRIEK_BASE_URL = os.environ.get("GWIRIEK_BASE_URL", "").strip()
 
 GWIRIEK_COMPANY_NAME = os.environ.get("GWIRIEK_COMPANY_NAME", "")
 GWIRIEK_COMPANY_DETAILS = os.environ.get("GWIRIEK_COMPANY_DETAILS", "").replace("\\n", "\n")
+
+# Look of the instance (see gwiriek/theme.py): a CSS file overriding the colour variables of
+# the admin and the field pages, and the colours of the installed app (title bar, splash).
+GWIRIEK_THEME_CSS_TEXT = load_stylesheet(os.environ.get("GWIRIEK_THEME_CSS", "").strip())
+GWIRIEK_THEME_COLOR = parse_colour(
+    "GWIRIEK_THEME_COLOR", os.environ.get("GWIRIEK_THEME_COLOR", "#1f4e5f").strip()
+)
+GWIRIEK_THEME_BACKGROUND = parse_colour(
+    "GWIRIEK_THEME_BACKGROUND", os.environ.get("GWIRIEK_THEME_BACKGROUND", "#f6f7f8").strip()
+)

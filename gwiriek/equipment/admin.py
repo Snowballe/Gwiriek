@@ -19,6 +19,7 @@ from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import URLPattern, path, reverse
+from django.utils.functional import lazy
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -44,7 +45,15 @@ from gwiriek.equipment.services.views import (
     open_assignment,
 )
 
-admin.site.site_header = _("Gwiriek: PPE management")
+
+def _site_header() -> str:
+    """Admin header: the company name when set, else "Gwiriek"."""
+    return gettext("%(name)s: PPE management") % {
+        "name": settings.GWIRIEK_COMPANY_NAME or "Gwiriek"
+    }
+
+
+admin.site.site_header = lazy(_site_header, str)()
 admin.site.site_title = "Gwiriek"
 admin.site.index_title = _("Inventory")
 

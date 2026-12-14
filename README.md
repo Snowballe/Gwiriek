@@ -92,6 +92,18 @@ Sans `GWIRIEK_DATABASE_URL`, la base est le fichier SQLite `db.sqlite3` du proje
 `GWIRIEK_SECRET_KEY`, une clé éphémère est générée : la CLI et le serveur MCP fonctionnent,
 mais les sessions de l'admin ne survivent pas à un redémarrage (`check --deploy` le signale).
 
+### Apparence de l'instance
+
+- `GWIRIEK_COMPANY_NAME` remplace « Gwiriek » dans l'en-tête de l'admin et des pages terrain.
+- `GWIRIEK_THEME_CSS` : chemin d'une feuille de style qui redéfinit les variables de couleur
+  de l'admin (`--primary`, `--header-bg`, `--link-fg`…, voir le `base.css` de l'admin Django)
+  et des pages terrain (`--bg`, `--fg`, `--brand`, `--card`…, voir `field.css`), en clair et
+  en sombre. Elle est écrite dans chaque page, donc gardée hors ligne avec elle ; elle ne doit
+  pas contenir `</`. L'élément vide `.gwiriek-logo` des deux en-têtes peut y recevoir un logo
+  (`display: inline-block` et `background-image`, en `data:` pour qu'il marche hors ligne).
+- `GWIRIEK_THEME_COLOR` et `GWIRIEK_THEME_BACKGROUND` (`#rrggbb`) : barre de titre et écran
+  de démarrage de l'application installée.
+
 ## Lancement
 
 ```bash
