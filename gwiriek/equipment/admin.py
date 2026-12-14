@@ -54,7 +54,7 @@ def _site_header() -> str:
 
 
 admin.site.site_header = lazy(_site_header, str)()
-admin.site.site_title = "Gwiriek"
+admin.site.site_title = lazy(lambda: settings.GWIRIEK_COMPANY_NAME or "Gwiriek", str)()
 admin.site.index_title = _("Inventory")
 
 

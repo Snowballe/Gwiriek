@@ -192,7 +192,7 @@ def manifest(request: HttpRequest) -> JsonResponse:
     version = asset_version()
     data = {
         "name": _("%(name)s field inspections") % {"name": name},
-        "short_name": "Gwiriek",
+        "short_name": name,
         "description": _("PPE inspections on site, also offline."),
         "lang": request.LANGUAGE_CODE,
         "id": reverse("field:home"),

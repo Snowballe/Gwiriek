@@ -62,8 +62,11 @@ def test_stylesheet_in_admin_and_field_pages(client, admin_client, settings):
 def test_company_name_in_headers(client, admin_client, settings):
     settings.GWIRIEK_COMPANY_NAME = "Rénaudy"
     settings.LANGUAGE_CODE = "en"
-    assert "Rénaudy: PPE management" in client.get(reverse("admin:login")).content.decode()
+    login = client.get(reverse("admin:login")).content.decode()
+    assert "Rénaudy: PPE management" in login
+    assert "| Rénaudy</title>" in login
     assert "Rénaudy</a>" in admin_client.get(reverse("field:home")).content.decode()
+    assert client.get(reverse("field:manifest")).json()["short_name"] == "Rénaudy"
 
 
 def test_app_colours(client, admin_client, settings):
